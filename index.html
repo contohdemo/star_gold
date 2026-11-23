@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STARRI Quant v11.80 • Dual-Asset Terminal</title>
+  <title>STARRI Quant v11.80 • Trading Terminal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,12 +16,6 @@
           fontFamily: {
             sans: ['Plus Jakarta Sans', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            bgBase: '#060913',
-            bgCard: '#0c1222',
-            bgElevated: '#11192e',
-            borderSubtle: '#1e293b',
           }
         }
       }
@@ -38,7 +32,6 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #060913; }
     ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -64,7 +57,7 @@
           </div>
           <div class="flex items-center gap-2 text-xs text-slate-400">
             <span id="connDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span id="connText" class="font-mono">Menghubungkan Firebase...</span>
+            <span id="connText" class="font-mono">Menghubungkan ke MT5...</span>
           </div>
         </div>
       </div>
@@ -72,7 +65,7 @@
       <!-- Center: Quick Pair Switcher -->
       <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-1 gap-1">
         <button onclick="setPairMode('AUTO')" id="btnPairAUTO" class="pair-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-500 text-slate-950 shadow">
-          AUTO (Jadwal)
+          AUTO
         </button>
         <button onclick="setPairMode('GOLD')" id="btnPairGOLD" class="pair-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
           XAUUSD
@@ -88,25 +81,21 @@
         </button>
       </div>
 
-      <!-- Right: Account Switcher & Demo Mode -->
+      <!-- Right: Account Switcher (Broker + Login + Password) -->
       <div class="flex items-center gap-2">
         <div class="relative">
-          <select id="accountSelector" onchange="switchAccount(this.value)" class="appearance-none bg-slate-900 border border-slate-700/80 hover:border-cyan-500/50 text-xs sm:text-sm font-medium text-white rounded-xl pl-3 pr-8 py-2 focus:outline-none focus:border-cyan-400 cursor-pointer">
+          <select id="accountSelector" onchange="switchAccount(this.value)" class="appearance-none bg-slate-900 border border-slate-700/80 hover:border-cyan-500/50 text-xs sm:text-sm font-medium text-white rounded-xl pl-3 pr-8 py-2 focus:outline-none focus:border-cyan-400 cursor-pointer max-w-[180px] sm:max-w-[230px] truncate">
           </select>
           <svg class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
           </svg>
         </div>
 
-        <button onclick="openAccountModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-300 flex items-center gap-1.5 transition">
+        <button onclick="openAccountModal()" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-semibold text-cyan-300 flex items-center gap-1.5 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
           </svg>
-          <span class="hidden sm:inline">Akun</span>
-        </button>
-
-        <button id="btnDemoToggle" onclick="toggleDemoMode()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-400 transition" title="Simulasi tampilan jika MT5 sedang offline">
-          Demo: OFF
+          <span>Login / Akun</span>
         </button>
       </div>
     </div>
@@ -115,8 +104,8 @@
   <!-- Main Content -->
   <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-    <!-- Top Status Banner (Diagnostics dari EA) -->
-    <div id="statusBanner" class="rounded-2xl bg-slate-900/80 border border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <!-- Top Status Banner -->
+    <div class="rounded-2xl bg-slate-900/80 border border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <span id="stepBadge" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
           INIT
@@ -127,7 +116,7 @@
       </div>
       <div class="flex items-center gap-4 text-xs font-mono text-slate-400 shrink-0">
         <span>Algo MT5: <strong id="algoStatusText" class="text-emerald-400">--</strong></span>
-        <span>Heartbeat: <strong id="heartbeatText" class="text-slate-200">#0</strong></span>
+        <span>Ping: <strong id="heartbeatText" class="text-slate-200">#0</strong></span>
       </div>
     </div>
 
@@ -144,9 +133,9 @@
           <div id="equityVal" class="text-2xl font-bold font-mono text-white tabular-nums">$0.00</div>
           <div class="text-xs text-slate-400 mt-0.5 font-mono">Balance: <span id="balanceVal" class="text-slate-200">$0.00</span></div>
         </div>
-        <div class="text-[11px] text-slate-500 flex items-center justify-between pt-2 border-t border-slate-800/70">
-          <span>Akun Aktif</span>
-          <span id="activeAccountLabel" class="text-cyan-400 font-semibold truncate max-w-[150px]">STARRI Main</span>
+        <div class="text-[11px] text-slate-500 flex items-center justify-between pt-2 border-t border-slate-800/70 font-mono">
+          <span id="activeServerLabel" class="truncate max-w-[130px]">Broker Server</span>
+          <span id="activeLoginLabel" class="text-cyan-400 font-semibold">#000000</span>
         </div>
       </div>
 
@@ -202,7 +191,6 @@
             <div id="winRateVal" class="text-2xl font-bold font-mono text-white tabular-nums">0.0%</div>
             <div class="text-xs text-slate-400 font-mono"><span id="totalTradesVal">0</span> Closed Trades</div>
           </div>
-          <!-- 3 Layer Visual Indicator -->
           <div class="flex flex-col items-end gap-1.5">
             <span id="layersCountVal" class="text-xs font-mono font-bold text-cyan-300">0 / 3 Layer</span>
             <div class="flex gap-1.5">
@@ -241,12 +229,10 @@
           </div>
         </div>
 
-        <!-- Canvas Container -->
         <div class="relative w-full h-[330px] sm:h-[370px] rounded-xl bg-[#070b16] border border-slate-800/80 overflow-hidden">
           <canvas id="priceChart" class="w-full h-full block cursor-crosshair"></canvas>
         </div>
 
-        <!-- Indicator Bar -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-800/80 font-mono text-xs">
           <div class="bg-slate-900/70 rounded-xl px-3 py-2 border border-slate-800/70">
             <div class="text-[10px] text-slate-500">EMA 20 (Fast)</div>
@@ -270,17 +256,17 @@
         </div>
       </div>
 
-      <!-- Right: Remote Control Panel (Firebase Sync) -->
+      <!-- Right: Remote Control Panel -->
       <div class="lg:col-span-4 rounded-2xl bg-[#0c1222] border border-slate-800/90 p-4 flex flex-col justify-between space-y-4">
         <div>
           <div class="flex items-center justify-between pb-3 border-b border-slate-800/80">
-            <h2 class="text-sm font-bold text-white">Kontrol Remote EA v11.80</h2>
-            <span class="text-[11px] font-mono text-emerald-400">Firebase Sync</span>
+            <h2 class="text-sm font-bold text-white">Kontrol EA v11.80</h2>
+            <span class="text-[11px] font-mono text-emerald-400">Sinkron Real-Time</span>
           </div>
 
           <!-- 1. Lot Size Control -->
           <div class="mt-4">
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Base Lot Layer 1 (Sinkron Otomatis)</label>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Base Lot Layer 1</label>
             <div class="flex gap-2">
               <input type="number" step="0.01" min="0.01" max="5.00" id="inputLotSize" value="0.01"
                 class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-emerald-400" />
@@ -299,8 +285,8 @@
           <!-- 2. Remote News Pause Switch -->
           <div class="mt-4 p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
             <div>
-              <div class="text-xs font-bold text-white">Remote News Pause</div>
-              <div class="text-[11px] text-slate-400">Jeda entry baru dari Web STARRI</div>
+              <div class="text-xs font-bold text-white">Jeda Entry (News Pause)</div>
+              <div class="text-[11px] text-slate-400">Tahan entry baru dari jarak jauh</div>
             </div>
             <button id="btnNewsPause" onclick="toggleRemoteNewsPause()" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition bg-slate-800 text-slate-300 border border-slate-700">
               OFF
@@ -320,7 +306,7 @@
                 + Key
               </button>
             </div>
-            <p class="text-[11px] text-slate-500 mt-1.5">EA otomatis merotasi key jika terkena limit kuota (HTTP 429).</p>
+            <p class="text-[11px] text-slate-500 mt-1.5">Otomatis berpindah key saat limit kuota harian tercapai.</p>
           </div>
         </div>
 
@@ -346,7 +332,7 @@
           <h3 class="text-sm font-bold text-white">Posisi Aktif (3-Layer Smart Pyramid)</h3>
           <span id="tableCountBadge" class="px-2 py-0.5 rounded-full text-xs font-mono bg-slate-800 text-slate-300">0</span>
         </div>
-        <span class="text-xs text-slate-400 font-mono">Magic: 202655 • Auto BE @ 1.2x SL • Trail @ 1.6x SL</span>
+        <span class="text-xs text-slate-400 font-mono">Auto BE @ 1.2x SL • Trail @ 1.6x SL</span>
       </div>
 
       <div class="overflow-x-auto">
@@ -379,40 +365,64 @@
 
   </main>
 
-  <!-- Modal 1: Kelola & Pindah Akun Trading -->
+  <!-- Modal 1: Login & Ganti Akun Trading (Nama Broker + Nomor Akun + Password) -->
   <div id="accountModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="bg-[#0c1222] border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+    <div class="bg-[#0c1222] border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-bold text-white">Kelola Akun Trading (Multi-Firebase)</h3>
-        <button onclick="closeAccountModal()" class="text-slate-400 hover:text-white text-lg">&times;</button>
+        <h3 class="text-base font-bold text-white">Login / Ganti Akun Trading</h3>
+        <button onclick="closeAccountModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
 
-      <!-- List Akun Tersimpan -->
-      <div id="savedAccountsList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+      <!-- Daftar Akun Tersimpan -->
+      <div id="savedAccountsList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
 
-      <!-- Form Tambah Akun Baru -->
+      <!-- Form Login MT5 Biasa -->
       <div class="pt-3 border-t border-slate-800 space-y-3">
-        <div class="text-xs font-bold text-cyan-400">+ Tambah Profil Akun Baru</div>
+        <div class="text-xs font-bold text-cyan-400">Login Akun Trading Baru</div>
+        
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Nama Broker / Server</label>
+          <input type="text" id="loginBrokerServer" placeholder="Contoh: Valetax-Live atau HFM-Real" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+          <div class="flex flex-wrap gap-1.5 mt-1.5">
+            <button type="button" onclick="fillBrokerServer('Valetax-Live')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300">Valetax-Live</button>
+            <button type="button" onclick="fillBrokerServer('Valetax-Demo')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300">Valetax-Demo</button>
+            <button type="button" onclick="fillBrokerServer('HFM-Real')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300">HFM-Real</button>
+            <button type="button" onclick="fillBrokerServer('Headway-Real')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300">Headway-Real</button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Nama Akun / Broker</label>
-            <input type="text" id="newAccName" placeholder="Misal: Valetax Real #2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+            <label class="block text-[11px] text-slate-400 mb-1">Nomor Akun (Login)</label>
+            <input type="text" inputmode="numeric" id="loginAccountNum" placeholder="Misal: 88123456" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-400">
           </div>
           <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Simbol Gold & Crypto Broker</label>
-            <div class="flex gap-1.5">
-              <input type="text" id="newAccGold" value="XAUUSD" placeholder="XAUUSD" class="w-1/2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-mono text-white">
-              <input type="text" id="newAccBtc" value="BTCUSD" placeholder="BTCUSD" class="w-1/2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-mono text-white">
+            <label class="block text-[11px] text-slate-400 mb-1">Password Trading</label>
+            <div class="relative">
+              <input type="password" id="loginAccountPass" placeholder="••••••••" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-3 pr-8 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-400">
+              <button type="button" onclick="togglePassVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-[11px] font-mono">
+                👁
+              </button>
             </div>
           </div>
         </div>
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Firebase Realtime Database URL</label>
-          <input type="text" id="newAccUrl" placeholder="https://project-id-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-400">
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Simbol Gold Broker</label>
+            <input type="text" id="loginGoldSym" value="XAUUSD" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-mono text-amber-300">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Simbol Crypto Broker</label>
+            <input type="text" id="loginCryptoSym" value="BTCUSD" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-mono text-cyan-300">
+          </div>
         </div>
+
         <div class="flex justify-end gap-2 pt-2">
-          <button onclick="closeAccountModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Tutup</button>
-          <button onclick="saveNewAccount()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold">Simpan & Aktifkan</button>
+          <button onclick="closeAccountModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Batal</button>
+          <button onclick="submitTradingLogin()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-lg shadow-emerald-500/15">
+            Login & Simpan
+          </button>
         </div>
       </div>
     </div>
@@ -423,7 +433,7 @@
     <div class="bg-[#0c1222] border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="text-base font-bold text-white">Pengaturan Pair & Suffix Broker</h3>
-        <button onclick="closePairConfigModal()" class="text-slate-400 hover:text-white text-lg">&times;</button>
+        <button onclick="closePairConfigModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
       <p class="text-xs text-slate-400">
         Sesuaikan nama pair jika broker memakai akhiran huruf (contoh: <code class="text-amber-300">XAUUSDm</code>, <code class="text-amber-300">XAUUSD.a</code>, atau <code class="text-cyan-300">BTCUSDm</code>).
@@ -447,60 +457,76 @@
 
   <script>
     // =========================================================================
-    // 1. MANAJEMEN AKUN TRADING & PAIR (LOCALSTORAGE + FIREBASE SYNC)
+    // 1. KONFIGURASI INTERNAL & MANAJEMEN AKUN TRADING (TANPA INPUT FIREBASE)
     // =========================================================================
-    const DEFAULT_ACCOUNTS = [
-      {
-        id: 'acc_default',
-        name: 'STARRI Main (Default)',
-        firebaseUrl: 'https://gold-2904d-default-rtdb.asia-southeast1.firebasedatabase.app',
-        goldSymbol: 'XAUUSD',
-        cryptoSymbol: 'BTCUSD'
-      }
-    ];
+    const CLOUD_ENDPOINT = 'https://gold-2904d-default-rtdb.asia-southeast1.firebasedatabase.app';
 
-    let accounts = JSON.parse(localStorage.getItem('starri_v1180_accounts')) || DEFAULT_ACCOUNTS;
-    let currentAccountId = localStorage.getItem('starri_v1180_active_id') || accounts[0].id;
-    let pairMode = localStorage.getItem('starri_v1180_pair_mode') || 'AUTO'; // AUTO | GOLD | CRYPTO
-    let isDemoMode = false;
+    let savedAccounts = JSON.parse(localStorage.getItem('starri_mt5_accounts_v2')) || [];
+    let selectedLogin = localStorage.getItem('starri_selected_login') || 'AUTO';
+    let pairMode = localStorage.getItem('starri_pair_mode') || 'AUTO';
     let remoteNewsPauseState = false;
     let latestBotData = null;
     let hoverIndex = -1;
 
-    function getActiveAccount() {
-      return accounts.find(a => a.id === currentAccountId) || accounts[0];
+    function getActiveAccountObj() {
+      if (selectedLogin === 'AUTO') return null;
+      return savedAccounts.find(a => String(a.login) === String(selectedLogin)) || null;
     }
 
-    function saveAccountsToStorage() {
-      localStorage.setItem('starri_v1180_accounts', JSON.stringify(accounts));
-      localStorage.setItem('starri_v1180_active_id', currentAccountId);
+    function saveAccountsState() {
+      localStorage.setItem('starri_mt5_accounts_v2', JSON.stringify(savedAccounts));
+      localStorage.setItem('starri_selected_login', String(selectedLogin));
     }
 
-    function renderAccountSelector() {
+    function renderAccountDropdown() {
       const sel = document.getElementById('accountSelector');
       sel.innerHTML = '';
-      accounts.forEach(acc => {
+
+      const autoOpt = document.createElement('option');
+      autoOpt.value = 'AUTO';
+      autoOpt.textContent = latestBotData && latestBotData.account_login
+        ? `${latestBotData.account_server || 'MT5'} • #${latestBotData.account_login}`
+        : 'Akun Aktif MT5';
+      if (selectedLogin === 'AUTO') autoOpt.selected = true;
+      sel.appendChild(autoOpt);
+
+      savedAccounts.forEach(acc => {
         const opt = document.createElement('option');
-        opt.value = acc.id;
-        opt.textContent = acc.name;
-        if (acc.id === currentAccountId) opt.selected = true;
+        opt.value = String(acc.login);
+        opt.textContent = `${acc.server} • #${acc.login}`;
+        if (String(selectedLogin) === String(acc.login)) opt.selected = true;
         sel.appendChild(opt);
       });
 
-      const active = getActiveAccount();
-      document.getElementById('activeAccountLabel').textContent = active.name;
-      document.getElementById('btnPairGOLD').textContent = active.goldSymbol;
-      document.getElementById('btnPairCRYPTO').textContent = active.cryptoSymbol;
-      document.getElementById('schedGoldLabel').textContent = `${active.goldSymbol} (Pre-Close 22:30)`;
-      document.getElementById('schedCryptoLabel').textContent = `${active.cryptoSymbol} (24/7 Crypto Mode)`;
+      const activeAcc = getActiveAccountObj();
+      const goldSym = activeAcc ? activeAcc.goldSymbol : (localStorage.getItem('starri_gold_sym') || 'XAUUSD');
+      const cryptoSym = activeAcc ? activeAcc.cryptoSymbol : (localStorage.getItem('starri_crypto_sym') || 'BTCUSD');
+
+      document.getElementById('btnPairGOLD').textContent = goldSym;
+      document.getElementById('btnPairCRYPTO').textContent = cryptoSym;
+      document.getElementById('schedGoldLabel').textContent = `${goldSym} (Pre-Close 22:30)`;
+      document.getElementById('schedCryptoLabel').textContent = `${cryptoSym} (24/7 Crypto Mode)`;
     }
 
-    function switchAccount(accId) {
-      currentAccountId = accId;
-      saveAccountsToStorage();
-      renderAccountSelector();
-      latestBotData = null;
-      showToast(`Beralih ke akun: ${getActiveAccount().name}`, 'info');
+    async function switchAccount(val) {
+      selectedLogin = val;
+      saveAccountsState();
+      renderAccountDropdown();
+
+      const acc = getActiveAccountObj();
+      if (acc) {
+        await patchCloudConfig({
+          target_login: Number(acc.login),
+          target_server: acc.server,
+          target_password: acc.password || '',
+          gold_symbol: acc.goldSymbol || 'XAUUSD',
+          crypto_symbol: acc.cryptoSymbol || 'BTCUSD'
+        });
+        showToast(`Beralih ke ${acc.server} (#${acc.login})`, 'info');
+      } else {
+        showToast('Memantau akun aktif MT5 saat ini', 'info');
+      }
+
       fetchDashboardData();
     }
 
@@ -515,74 +541,98 @@
       document.getElementById('accountModal').classList.remove('flex');
     }
 
-    function renderSavedAccountsList() {
-      const container = document.getElementById('savedAccountsList');
-      container.innerHTML = '';
-      accounts.forEach(acc => {
-        const isCurrent = acc.id === currentAccountId;
-        const div = document.createElement('div');
-        div.className = `p-3 rounded-xl border flex items-center justify-between gap-2 ${isCurrent ? 'bg-cyan-500/10 border-cyan-500/40' : 'bg-slate-900 border-slate-800'}`;
-        div.innerHTML = `
-          <div class="min-w-0">
-            <div class="text-xs font-bold text-white flex items-center gap-2">
-              <span>${acc.name}</span>
-              ${isCurrent ? '<span class="px-1.5 py-0.2 text-[10px] rounded bg-cyan-500 text-slate-950 font-mono">AKTIF</span>' : ''}
-            </div>
-            <div class="text-[11px] font-mono text-slate-400 truncate">${acc.firebaseUrl}</div>
-            <div class="text-[10px] font-mono text-slate-500 mt-0.5">Pairs: ${acc.goldSymbol} / ${acc.cryptoSymbol}</div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            ${!isCurrent ? `<button onclick="switchAccount('${acc.id}'); closeAccountModal();" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-xs font-semibold transition">Pilih</button>` : ''}
-            ${accounts.length > 1 ? `<button onclick="deleteAccount('${acc.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-xs font-mono">Hapus</button>` : ''}
-          </div>
-        `;
-        container.appendChild(div);
-      });
+    function fillBrokerServer(serverName) {
+      document.getElementById('loginBrokerServer').value = serverName;
     }
 
-    function saveNewAccount() {
-      const name = document.getElementById('newAccName').value.trim();
-      let url = document.getElementById('newAccUrl').value.trim().replace(/\/+$/, '');
-      const gold = document.getElementById('newAccGold').value.trim() || 'XAUUSD';
-      const btc = document.getElementById('newAccBtc').value.trim() || 'BTCUSD';
+    function togglePassVisibility() {
+      const inp = document.getElementById('loginAccountPass');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
 
-      if (!name || !url.startsWith('http')) {
-        showToast('Isi nama akun dan URL Firebase yang valid!', 'error');
+    function renderSavedAccountsList() {
+      const list = document.getElementById('savedAccountsList');
+      if (savedAccounts.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-500 text-center py-2">Belum ada akun tersimpan. Isi form di bawah untuk login.</div>`;
         return;
       }
 
-      const newAcc = {
-        id: 'acc_' + Date.now(),
-        name,
-        firebaseUrl: url,
-        goldSymbol: gold,
-        cryptoSymbol: btc
+      list.innerHTML = savedAccounts.map(acc => {
+        const isCurrent = String(selectedLogin) === String(acc.login);
+        return `
+          <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${isCurrent ? 'bg-cyan-500/10 border-cyan-500/40' : 'bg-slate-900 border-slate-800'}">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white flex items-center gap-2">
+                <span>${acc.server}</span>
+                ${isCurrent ? '<span class="px-1.5 py-0.2 text-[10px] rounded bg-cyan-500 text-slate-950 font-mono">AKTIF</span>' : ''}
+              </div>
+              <div class="text-[11px] font-mono text-slate-400">No. Akun: <strong class="text-slate-200">#${acc.login}</strong> • ${acc.goldSymbol}/${acc.cryptoSymbol}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${!isCurrent ? `<button onclick="switchAccount('${acc.login}'); closeAccountModal();" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-xs font-semibold transition">Login</button>` : ''}
+              <button onclick="removeSavedAccount('${acc.login}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-xs font-mono">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function submitTradingLogin() {
+      const server = document.getElementById('loginBrokerServer').value.trim();
+      const loginNum = document.getElementById('loginAccountNum').value.trim();
+      const password = document.getElementById('loginAccountPass').value;
+      const goldSym = document.getElementById('loginGoldSym').value.trim() || 'XAUUSD';
+      const cryptoSym = document.getElementById('loginCryptoSym').value.trim() || 'BTCUSD';
+
+      if (!server || !loginNum || !password) {
+        showToast('Isi Nama Broker/Server, Nomor Akun, dan Password!', 'error');
+        return;
+      }
+
+      const existingIdx = savedAccounts.findIndex(a => String(a.login) === String(loginNum));
+      const accObj = {
+        server,
+        login: loginNum,
+        password,
+        goldSymbol: goldSym,
+        cryptoSymbol: cryptoSym
       };
 
-      accounts.push(newAcc);
-      currentAccountId = newAcc.id;
-      saveAccountsToStorage();
-      renderAccountSelector();
+      if (existingIdx >= 0) savedAccounts[existingIdx] = accObj;
+      else savedAccounts.push(accObj);
+
+      selectedLogin = String(loginNum);
+      saveAccountsState();
+      renderAccountDropdown();
       closeAccountModal();
 
-      document.getElementById('newAccName').value = '';
-      document.getElementById('newAccUrl').value = '';
-      showToast(`Akun "${name}" berhasil ditambahkan!`, 'success');
+      document.getElementById('loginAccountPass').value = '';
+
+      const ok = await patchCloudConfig({
+        target_login: Number(loginNum),
+        target_server: server,
+        target_password: password,
+        gold_symbol: goldSym,
+        crypto_symbol: cryptoSym
+      });
+
+      if (ok) {
+        showToast(`Permintaan login #${loginNum} (${server}) dikirim ke MT5!`, 'success');
+      }
       fetchDashboardData();
     }
 
-    function deleteAccount(accId) {
-      if (accounts.length <= 1) return;
-      accounts = accounts.filter(a => a.id !== accId);
-      if (currentAccountId === accId) currentAccountId = accounts[0].id;
-      saveAccountsToStorage();
-      renderAccountSelector();
+    function removeSavedAccount(loginId) {
+      savedAccounts = savedAccounts.filter(a => String(a.login) !== String(loginId));
+      if (String(selectedLogin) === String(loginId)) selectedLogin = 'AUTO';
+      saveAccountsState();
+      renderAccountDropdown();
       renderSavedAccountsList();
       fetchDashboardData();
     }
 
     // =========================================================================
-    // 2. PAIR SWITCHER & SUFFIX SETTINGS
+    // 2. PINDAH PAIR & SUFFIX SIMBOL BROKER
     // =========================================================================
     function updatePairButtonsUI() {
       ['AUTO', 'GOLD', 'CRYPTO'].forEach(mode => {
@@ -597,26 +647,30 @@
 
     async function setPairMode(mode) {
       pairMode = mode;
-      localStorage.setItem('starri_v1180_pair_mode', mode);
+      localStorage.setItem('starri_pair_mode', mode);
       updatePairButtonsUI();
 
-      const active = getActiveAccount();
-      const targetSym = mode === 'GOLD' ? active.goldSymbol : (mode === 'CRYPTO' ? active.cryptoSymbol : 'AUTO');
+      const activeAcc = getActiveAccountObj();
+      const goldSym = activeAcc ? activeAcc.goldSymbol : (localStorage.getItem('starri_gold_sym') || 'XAUUSD');
+      const cryptoSym = activeAcc ? activeAcc.cryptoSymbol : (localStorage.getItem('starri_crypto_sym') || 'BTCUSD');
+      const label = mode === 'GOLD' ? goldSym : (mode === 'CRYPTO' ? cryptoSym : 'AUTO (Jadwal)');
 
-      // Kirim preferensi pair ke /config.json di Firebase
-      await patchFirebaseConfig({
+      const ok = await patchCloudConfig({
         pair_mode: mode,
-        preferred_symbol: targetSym
+        gold_symbol: goldSym,
+        crypto_symbol: cryptoSym
       });
 
-      showToast(`Mode Pair diubah ke: ${targetSym}`, 'success');
+      if (ok) {
+        showToast(`Pair aktif diubah ke: ${label}`, 'success');
+      }
       if (latestBotData) renderDashboard(latestBotData);
     }
 
     function openPairConfigModal() {
-      const active = getActiveAccount();
-      document.getElementById('editGoldSym').value = active.goldSymbol;
-      document.getElementById('editCryptoSym').value = active.cryptoSymbol;
+      const activeAcc = getActiveAccountObj();
+      document.getElementById('editGoldSym').value = activeAcc ? activeAcc.goldSymbol : (localStorage.getItem('starri_gold_sym') || 'XAUUSD');
+      document.getElementById('editCryptoSym').value = activeAcc ? activeAcc.cryptoSymbol : (localStorage.getItem('starri_crypto_sym') || 'BTCUSD');
       document.getElementById('pairModal').classList.remove('hidden');
       document.getElementById('pairModal').classList.add('flex');
     }
@@ -629,37 +683,41 @@
     async function savePairSymbols() {
       const gold = document.getElementById('editGoldSym').value.trim() || 'XAUUSD';
       const crypto = document.getElementById('editCryptoSym').value.trim() || 'BTCUSD';
-      const active = getActiveAccount();
-      active.goldSymbol = gold;
-      active.cryptoSymbol = crypto;
-      saveAccountsToStorage();
-      renderAccountSelector();
+
+      localStorage.setItem('starri_gold_sym', gold);
+      localStorage.setItem('starri_crypto_sym', crypto);
+
+      const activeAcc = getActiveAccountObj();
+      if (activeAcc) {
+        activeAcc.goldSymbol = gold;
+        activeAcc.cryptoSymbol = crypto;
+        saveAccountsState();
+      }
+
+      renderAccountDropdown();
       closePairConfigModal();
 
-      await patchFirebaseConfig({
+      const ok = await patchCloudConfig({
         gold_symbol: gold,
         crypto_symbol: crypto
       });
 
-      showToast(`Simbol broker diperbarui: ${gold} & ${crypto}`, 'success');
+      if (ok) showToast(`Simbol broker diperbarui: ${gold} & ${crypto}`, 'success');
     }
 
     // =========================================================================
-    // 3. FIREBASE POLLING & REMOTE CONTROLS
+    // 3. SINKRONISASI DATA REAL-TIME DENGAN MT5
     // =========================================================================
-    async function patchFirebaseConfig(payloadObj) {
-      if (isDemoMode) return true;
-      const baseUrl = getActiveAccount().firebaseUrl;
+    async function patchCloudConfig(payloadObj) {
       try {
-        const res = await fetch(`${baseUrl}/config.json`, {
+        const res = await fetch(`${CLOUD_ENDPOINT}/config.json`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payloadObj)
         });
         return res.ok;
       } catch (err) {
-        console.error('Firebase PATCH error:', err);
-        showToast('Gagal mengirim perintah ke Firebase', 'error');
+        showToast('Gagal mengirim perintah ke MT5', 'error');
         return false;
       }
     }
@@ -675,19 +733,17 @@
         showToast('Lot minimal adalah 0.01', 'error');
         return;
       }
-      const ok = await patchFirebaseConfig({ lot_size: Number(lot.toFixed(2)) });
-      if (ok) {
-        showToast(`Lot Layer 1 diubah ke ${lot.toFixed(2)} (EA sinkron < 2 dtk)`, 'success');
-      }
+      const ok = await patchCloudConfig({ lot_size: Number(lot.toFixed(2)) });
+      if (ok) showToast(`Base Lot diubah ke ${lot.toFixed(2)}`, 'success');
     }
 
     async function toggleRemoteNewsPause() {
       const nextState = !remoteNewsPauseState;
-      const ok = await patchFirebaseConfig({ news_pause: nextState });
+      const ok = await patchCloudConfig({ news_pause: nextState });
       if (ok) {
         remoteNewsPauseState = nextState;
         updateNewsPauseButtonUI();
-        showToast(nextState ? 'Remote News Pause DIAKTIFKAN' : 'Remote News Pause DIMATIKAN', nextState ? 'info' : 'success');
+        showToast(nextState ? 'Jeda Entry DIAKTIFKAN' : 'Jeda Entry DIMATIKAN', nextState ? 'info' : 'success');
       }
     }
 
@@ -705,19 +761,18 @@
     async function addGeminiApiKey() {
       const newKey = document.getElementById('inputNewApiKey').value.trim();
       if (newKey.length < 15) {
-        showToast('Format Gemini API Key tidak valid!', 'error');
+        showToast('Format API Key tidak valid!', 'error');
         return;
       }
-      const baseUrl = getActiveAccount().firebaseUrl;
       try {
-        const res = await fetch(`${baseUrl}/config/api_keys.json`);
+        const res = await fetch(`${CLOUD_ENDPOINT}/config/api_keys.json`);
         let keys = await res.json();
         if (!Array.isArray(keys)) {
           keys = keys && typeof keys === 'object' ? Object.values(keys) : [];
         }
         if (!keys.includes(newKey)) keys.push(newKey);
 
-        await fetch(`${baseUrl}/config/api_keys.json`, {
+        await fetch(`${CLOUD_ENDPOINT}/config/api_keys.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(keys)
@@ -726,32 +781,37 @@
         document.getElementById('inputNewApiKey').value = '';
         showToast(`API Key ditambahkan (Total: ${keys.length} Key)`, 'success');
       } catch (e) {
-        showToast('Gagal menyimpan API Key ke Firebase', 'error');
+        showToast('Gagal menambahkan API Key', 'error');
       }
     }
 
     async function resetApiKeyIndex() {
-      const ok = await patchFirebaseConfig({ active_key_index: 0 });
-      if (ok) showToast('Indeks API Key di-reset ke Key #1', 'success');
+      const ok = await patchCloudConfig({ active_key_index: 0 });
+      if (ok) showToast('Rotasi API Key di-reset ke Key #1', 'success');
     }
 
     async function fetchDashboardData() {
-      if (isDemoMode) {
-        const demo = generateDemoPayload();
-        latestBotData = demo;
-        renderDashboard(demo);
-        return;
-      }
-
-      const baseUrl = getActiveAccount().firebaseUrl;
       try {
+        const statusPath = (selectedLogin !== 'AUTO')
+          ? `${CLOUD_ENDPOINT}/accounts/${selectedLogin}/bot_status.json`
+          : `${CLOUD_ENDPOINT}/bot_status.json`;
+
         const [statusRes, configRes] = await Promise.all([
-          fetch(`${baseUrl}/bot_status.json`),
-          fetch(`${baseUrl}/config.json`)
+          fetch(statusPath),
+          fetch(`${CLOUD_ENDPOINT}/config.json`)
         ]);
 
-        const statusData = await statusRes.json();
+        let statusData = await statusRes.json();
         const configData = await configRes.json();
+
+        // Fallback ke jalur utama jika akun baru saja login
+        if (!statusData && selectedLogin !== 'AUTO') {
+          const fallbackRes = await fetch(`${CLOUD_ENDPOINT}/bot_status.json`);
+          const fallbackData = await fallbackRes.json();
+          if (fallbackData && String(fallbackData.account_login) === String(selectedLogin)) {
+            statusData = fallbackData;
+          }
+        }
 
         if (configData) {
           remoteNewsPauseState = Boolean(configData.news_pause);
@@ -763,12 +823,13 @@
 
         if (statusData) {
           latestBotData = statusData;
+          renderAccountDropdown();
           renderDashboard(statusData);
         } else {
-          setConnectionBadge(false, 'Menunggu data pertama dari EA MT5...');
+          setConnectionBadge(false, selectedLogin !== 'AUTO' ? `Menunggu MT5 login ke #${selectedLogin}...` : 'Menunggu koneksi EA MT5...');
         }
       } catch (err) {
-        setConnectionBadge(false, 'Koneksi Firebase terputus');
+        setConnectionBadge(false, 'Koneksi terputus, mencoba ulang...');
       }
     }
 
@@ -786,52 +847,49 @@
     }
 
     // =========================================================================
-    // 4. RENDER UI & TELEMETRY v11.80
+    // 4. RENDER UI & CHART M5
     // =========================================================================
     function renderDashboard(data) {
-      const activeAcc = getActiveAccount();
       const nowSec = Math.floor(Date.now() / 1000);
       const ageSec = data.utc_sec ? (nowSec - data.utc_sec) : 999;
-      const isLive = isDemoMode || (ageSec >= -15 && ageSec <= 15);
+      const isLive = (ageSec >= -15 && ageSec <= 15);
 
       setConnectionBadge(
         isLive,
-        isDemoMode ? 'DEMO PREVIEW MODE' : (isLive ? `LIVE • Sync ${Math.max(0, ageSec)}d lalu` : `MT5 OFFLINE (${Math.floor(ageSec / 60)}m lalu)`)
+        isLive ? `LIVE • Sync ${Math.max(0, ageSec)}d lalu` : `MT5 OFFLINE (${Math.floor(ageSec / 60)}m lalu)`
       );
 
-      // Tentukan simbol tampilan berdasarkan Pair Switcher atau data langsung EA
-      let displaySymbol = data.symbol || activeAcc.goldSymbol;
-      if (pairMode === 'GOLD') displaySymbol = activeAcc.goldSymbol;
-      if (pairMode === 'CRYPTO') displaySymbol = activeAcc.cryptoSymbol;
-
+      const displaySymbol = data.symbol || 'XAUUSD';
       const isBTC = displaySymbol.toUpperCase().includes('BTC');
       const digits = data.digits !== undefined ? data.digits : 2;
 
-      // Diagnostics Banner
       document.getElementById('stepBadge').textContent = data.condition_step || 'SCAN_PULLBACK';
       document.getElementById('waitingDetailText').textContent = data.waiting_detail || 'Menunggu sinyal M5...';
       document.getElementById('algoStatusText').textContent = data.algo_allowed ? 'AKTIF (HIJAU)' : 'MATI (MERAH)';
       document.getElementById('algoStatusText').className = data.algo_allowed ? 'text-emerald-400' : 'text-rose-400';
       document.getElementById('heartbeatText').textContent = `#${data.heartbeat || 0}`;
 
-      // KPI 1: Balance & Equity
       const bal = Number(data.balance || 0);
       const eq = Number(data.equity || 0);
       const floatPL = eq - bal;
       document.getElementById('balanceVal').textContent = `$${bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       document.getElementById('equityVal').textContent = `$${eq.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      
+      document.getElementById('activeServerLabel').textContent = data.account_server || 'Broker Server';
+      document.getElementById('activeLoginLabel').textContent = data.account_login ? `#${data.account_login}` : '#--';
+
       const floatBadge = document.getElementById('floatingBadge');
       floatBadge.textContent = `${floatPL >= 0 ? '+' : ''}$${floatPL.toFixed(2)}`;
       floatBadge.className = `px-2 py-0.5 rounded-md text-xs font-mono font-semibold tabular-nums ${
         floatPL > 0 ? 'bg-emerald-500/15 text-emerald-400' : (floatPL < 0 ? 'bg-rose-500/15 text-rose-400' : 'bg-slate-800 text-slate-300')
       }`;
 
-      // KPI 2: Symbol & Quote
       document.getElementById('activeSymbolVal').textContent = displaySymbol;
       document.getElementById('chartSymbolTitle').textContent = displaySymbol;
       const schedBadge = document.getElementById('scheduleBadge');
-      if (isBTC || data.schedule_mode === 'SAT_SUN_CRYPTO') {
+      if (data.pair_mode && data.pair_mode !== 'AUTO') {
+        schedBadge.textContent = `MANUAL ${data.pair_mode}`;
+        schedBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else if (isBTC || data.schedule_mode === 'SAT_SUN_CRYPTO') {
         schedBadge.textContent = 'SAT-SUN CRYPTO';
         schedBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
       } else {
@@ -845,7 +903,6 @@
       document.getElementById('trigBuyVal').textContent = Number(data.trigger_buy || 0).toFixed(digits);
       document.getElementById('trigSellVal').textContent = Number(data.trigger_sell || 0).toFixed(digits);
 
-      // KPI 3: Gemini AI Regime
       const bias = data.gemini_bias || 'WAIT';
       const biasEl = document.getElementById('geminiBiasVal');
       biasEl.textContent = bias;
@@ -860,7 +917,6 @@
       document.getElementById('apiKeyBadge').textContent = `Key #${keyIdx}/${totalKeys}`;
       document.getElementById('rrModeLabel').textContent = bias.includes('COUNTER') ? '2.0 / 2.3 / 2.6' : '2.2 / 2.6 / 3.0';
 
-      // KPI 4: Win Rate & Layers
       document.getElementById('winRateVal').textContent = `${Number(data.win_rate || 0).toFixed(1)}%`;
       document.getElementById('totalTradesVal').textContent = data.total_trades || 0;
       document.getElementById('activeLotVal').textContent = Number(data.active_lot || 0.01).toFixed(2);
@@ -871,14 +927,11 @@
 
       for (let i = 1; i <= 3; i++) {
         const dot = document.getElementById('layerDot' + i);
-        if (i <= openLayers) {
-          dot.className = 'w-6 h-2.5 rounded-sm bg-emerald-400 shadow-[0_0_8px_#34d399] transition-all';
-        } else {
-          dot.className = 'w-6 h-2.5 rounded-sm bg-slate-800 border border-slate-700 transition-all';
-        }
+        dot.className = (i <= openLayers)
+          ? 'w-6 h-2.5 rounded-sm bg-emerald-400 shadow-[0_0_8px_#34d399] transition-all'
+          : 'w-6 h-2.5 rounded-sm bg-slate-800 border border-slate-700 transition-all';
       }
 
-      // Indicators
       document.getElementById('indEma8').textContent = Number(data.ema8 || 0).toFixed(digits);
       document.getElementById('indEma21').textContent = Number(data.ema21 || 0).toFixed(digits);
       const rsi = Number(data.rsi || 50);
@@ -889,11 +942,8 @@
       else { rsiState.textContent = 'FLAT'; rsiState.className = 'text-slate-400'; }
       document.getElementById('indAtr').textContent = Number(data.atr_m5 || 0).toFixed(digits);
 
-      // Render Active Positions Table
       renderPositionsTable(data.active_layers || [], digits);
-
-      // Render Candlestick Chart
-      drawCandlestickChart(data.candles || [], data.active_layers || [], data.trigger_buy, data.trigger_sell, digits);
+      drawCandlestickChart(data.candles || [], data.active_layers || [], digits);
     }
 
     function renderPositionsTable(layers, digits) {
@@ -937,10 +987,7 @@
       }).join('');
     }
 
-    // =========================================================================
-    // 5. HTML5 CANVAS CANDLESTICK CHART (EMA 20/50 + ACTIVE SL/TP LINES)
-    // =========================================================================
-    function drawCandlestickChart(candles, activeLayers, trigBuy, trigSell, digits) {
+    function drawCandlestickChart(candles, activeLayers, digits) {
       const canvas = document.getElementById('priceChart');
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
@@ -962,16 +1009,11 @@
         return;
       }
 
-      const padLeft = 14;
-      const padRight = 72;
-      const padTop = 18;
-      const padBottom = 24;
+      const padLeft = 14, padRight = 72, padTop = 18, padBottom = 24;
       const chartW = W - padLeft - padRight;
       const chartH = H - padTop - padBottom;
 
-      // Hitung min & max harga
-      let minP = Infinity;
-      let maxP = -Infinity;
+      let minP = Infinity, maxP = -Infinity;
       candles.forEach(c => {
         minP = Math.min(minP, c.low, c.ema8 || c.low, c.ema21 || c.low);
         maxP = Math.max(maxP, c.high, c.ema8 || c.high, c.ema21 || c.high);
@@ -986,19 +1028,16 @@
       minP -= range * 0.08;
       maxP += range * 0.08;
       const totalRange = maxP - minP;
-
       const priceToY = (p) => padTop + ((maxP - p) / totalRange) * chartH;
 
-      // Grid horizontal & Label harga kanan
       ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
       ctx.lineWidth = 1;
       ctx.font = '10px "JetBrains Mono", monospace';
       ctx.fillStyle = '#64748b';
       ctx.textAlign = 'left';
 
-      const gridSteps = 5;
-      for (let i = 0; i <= gridSteps; i++) {
-        const val = maxP - (totalRange * (i / gridSteps));
+      for (let i = 0; i <= 5; i++) {
+        const val = maxP - (totalRange * (i / 5));
         const y = priceToY(val);
         ctx.beginPath();
         ctx.moveTo(padLeft, y);
@@ -1007,16 +1046,13 @@
         ctx.fillText(val.toFixed(digits), W - padRight + 6, y + 3);
       }
 
-      // Garis level posisi aktif (Entry / SL / TP)
       activeLayers.forEach(l => {
         drawPriceLine(ctx, priceToY(l.entry), W, padLeft, padRight, '#38bdf8', `L${l.layer} ENTRY`);
         if (l.sl > 0) drawPriceLine(ctx, priceToY(l.sl), W, padLeft, padRight, '#fb7185', `L${l.layer} SL`);
         if (l.tp > 0) drawPriceLine(ctx, priceToY(l.tp), W, padLeft, padRight, '#34d399', `L${l.layer} TP`);
       });
 
-      // Candlesticks
-      const count = candles.length;
-      const stepX = chartW / count;
+      const stepX = chartW / candles.length;
       const bodyW = Math.max(3, Math.min(11, stepX * 0.62));
 
       candles.forEach((c, idx) => {
@@ -1024,13 +1060,11 @@
         const isBull = c.close >= c.open;
         const color = isBull ? '#10b981' : '#f43f5e';
 
-        // Highlight hover
         if (idx === hoverIndex) {
           ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
           ctx.fillRect(cx - stepX / 2, padTop, stepX, chartH);
         }
 
-        // Wick
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.3;
         ctx.beginPath();
@@ -1038,16 +1072,12 @@
         ctx.lineTo(cx, priceToY(c.low));
         ctx.stroke();
 
-        // Body
         const yOpen = priceToY(c.open);
         const yClose = priceToY(c.close);
-        const topY = Math.min(yOpen, yClose);
-        const heightY = Math.max(1.5, Math.abs(yClose - yOpen));
         ctx.fillStyle = color;
-        ctx.fillRect(cx - bodyW / 2, topY, bodyW, heightY);
+        ctx.fillRect(cx - bodyW / 2, Math.min(yOpen, yClose), bodyW, Math.max(1.5, Math.abs(yClose - yOpen)));
       });
 
-      // EMA 20 (Cyan) & EMA 50 (Amber)
       drawEmaCurve(ctx, candles, 'ema8', '#22d3ee', padLeft, stepX, priceToY);
       drawEmaCurve(ctx, candles, 'ema21', '#fbbf24', padLeft, stepX, priceToY);
     }
@@ -1082,7 +1112,6 @@
       ctx.restore();
     }
 
-    // Hover Interactivity pada Chart
     document.getElementById('priceChart').addEventListener('mousemove', (e) => {
       if (!latestBotData || !latestBotData.candles || !latestBotData.candles.length) return;
       const rect = e.target.getBoundingClientRect();
@@ -1097,107 +1126,15 @@
         const dt = new Date(c.time * 1000).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         document.getElementById('hoverOhlc').innerHTML =
           `<span class="text-slate-300">${dt}</span> • O:<span class="text-white">${c.open.toFixed(d)}</span> H:<span class="text-emerald-400">${c.high.toFixed(d)}</span> L:<span class="text-rose-400">${c.low.toFixed(d)}</span> C:<span class="text-white">${c.close.toFixed(d)}</span>`;
-        drawCandlestickChart(latestBotData.candles, latestBotData.active_layers || [], latestBotData.trigger_buy, latestBotData.trigger_sell, d);
+        drawCandlestickChart(latestBotData.candles, latestBotData.active_layers || [], d);
       }
     });
 
     document.getElementById('priceChart').addEventListener('mouseleave', () => {
       hoverIndex = -1;
       document.getElementById('hoverOhlc').textContent = 'Arahkan kursor ke candle untuk detail OHLC';
-      if (latestBotData) {
-        drawCandlestickChart(latestBotData.candles || [], latestBotData.active_layers || [], latestBotData.trigger_buy, latestBotData.trigger_sell, latestBotData.digits ?? 2);
-      }
+      if (latestBotData) drawCandlestickChart(latestBotData.candles || [], latestBotData.active_layers || [], latestBotData.digits ?? 2);
     });
-
-    // =========================================================================
-    // 6. DEMO MODE & TOAST NOTIFICATIONS
-    // =========================================================================
-    function toggleDemoMode() {
-      isDemoMode = !isDemoMode;
-      const btn = document.getElementById('btnDemoToggle');
-      btn.textContent = isDemoMode ? 'Demo: ON' : 'Demo: OFF';
-      btn.className = isDemoMode
-        ? 'px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-xs font-mono font-bold text-amber-300 transition'
-        : 'px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-400 transition';
-      fetchDashboardData();
-    }
-
-    function generateDemoPayload() {
-      const active = getActiveAccount();
-      const day = new Date().getDay();
-      const isWeekend = (day === 0 || day === 6);
-      const useCrypto = pairMode === 'CRYPTO' || (pairMode === 'AUTO' && isWeekend);
-      const sym = useCrypto ? active.cryptoSymbol : active.goldSymbol;
-      const basePrice = useCrypto ? 94250.00 : 2685.40;
-      const step = useCrypto ? 85 : 1.4;
-
-      const candles = [];
-      let p = basePrice - step * 8;
-      const nowSec = Math.floor(Date.now() / 1000);
-      for (let i = 39; i >= 0; i--) {
-        const open = p;
-        const delta = (Math.sin(i * 0.45) * 0.6 + 0.25) * step;
-        const close = open + delta;
-        const high = Math.max(open, close) + Math.abs(delta) * 0.45;
-        const low = Math.min(open, close) - Math.abs(delta) * 0.35;
-        candles.push({
-          time: nowSec - i * 300,
-          open, high, low, close,
-          ema8: close - step * 0.6,
-          ema21: close - step * 1.5
-        });
-        p = close;
-      }
-
-      const last = candles[candles.length - 1];
-      return {
-        heartbeat: 1428,
-        utc_sec: nowSec,
-        symbol: sym,
-        schedule_mode: useCrypto ? 'SAT_SUN_CRYPTO' : 'MON_FRI_GOLD',
-        digits: 2,
-        algo_allowed: true,
-        bid: last.close,
-        ask: last.close + (useCrypto ? 18.0 : 0.16),
-        spread: useCrypto ? 1800 : 16,
-        balance: 1250.00,
-        equity: 1278.40,
-        open_positions: 2,
-        max_positions: 3,
-        win_rate: 71.4,
-        total_trades: 42,
-        active_lot: 0.02,
-        active_key_index: 0,
-        total_keys: 3,
-        gemini_bias: 'BUY_ONLY',
-        gemini_updated: '09:00 (Key #1)',
-        condition_step: 'PYRAMID_ACTIVE',
-        waiting_detail: `[${sym}] TREND CORE AKTIF [BUY_ONLY | 2/3 Layer]: Fast Pyramid @ 0.8x SL & BE @ 1.2x SL.`,
-        ema8: last.ema8,
-        ema21: last.ema21,
-        rsi: 62.4,
-        atr_m5: useCrypto ? 145.0 : 2.35,
-        trigger_buy: last.high,
-        trigger_sell: last.low,
-        active_layers: [
-          {
-            layer: 1, ticket: 8841201, symbol: sym, type: 'BUY', lot: 0.02,
-            entry: last.close - step * 3.2,
-            sl: last.close - step * 3.0,
-            tp: last.close + step * 3.5,
-            rr: 2.2, open_time: '2026.11.23 08:45', profit: 19.80
-          },
-          {
-            layer: 2, ticket: 8841245, symbol: sym, type: 'BUY', lot: 0.01,
-            entry: last.close - step * 1.4,
-            sl: last.close - step * 3.4,
-            tp: last.close + step * 4.8,
-            rr: 2.6, open_time: '2026.11.23 09:00', profit: 8.60
-          }
-        ],
-        candles
-      };
-    }
 
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toastContainer');
@@ -1216,15 +1153,12 @@
       }, 3200);
     }
 
-    // Init App
-    renderAccountSelector();
+    renderAccountDropdown();
     updatePairButtonsUI();
     fetchDashboardData();
     setInterval(fetchDashboardData, 2000);
     window.addEventListener('resize', () => {
-      if (latestBotData) {
-        drawCandlestickChart(latestBotData.candles || [], latestBotData.active_layers || [], latestBotData.trigger_buy, latestBotData.trigger_sell, latestBotData.digits ?? 2);
-      }
+      if (latestBotData) drawCandlestickChart(latestBotData.candles || [], latestBotData.active_layers || [], latestBotData.digits ?? 2);
     });
   </script>
 </body>
