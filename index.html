@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STARRI Quant v11.80 • Trading Terminal</title>
+  <title>STARRI Quant v12.00 — Transparent Execution Terminal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           }
         }
@@ -22,1144 +22,1026 @@
     }
   </script>
   <style>
-    body {
-      background-color: #060913;
-      color: #f8fafc;
-      background-image: radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
-                        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.06) 0%, transparent 40%);
-    }
+    body { background-color: #060911; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(10, 15, 28, 0.94) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.55);
+    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #060913; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="text-slate-100 min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
 
-  <!-- Toast Notification -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- Top Navbar -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#060913]/90 backdrop-blur-md">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      
-      <!-- Brand & Live Status -->
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#060911]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
-          </svg>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20">
+          SQ
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">STARRI QUANT</h1>
-            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">v11.80</span>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">STARRI QUANT AI</h1>
+            <span id="badge-version" class="px-2 py-0.5 text-[11px] font-mono font-bold rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              v12.00
+            </span>
+            <span id="badge-live" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+              <span id="live-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+              <span id="live-text">CONNECTING</span>
+            </span>
           </div>
-          <div class="flex items-center gap-2 text-xs text-slate-400">
-            <span id="connDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span id="connText" class="font-mono">Menghubungkan ke MT5...</span>
-          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-2">
+            <span id="badge-schedule" class="text-slate-300 font-medium">-</span>
+            <span>•</span>
+            <span>Heartbeat: <strong id="val-hb" class="font-mono text-slate-300 tabular-nums">0</strong></span>
+          </p>
         </div>
       </div>
 
-      <!-- Center: Quick Pair Switcher -->
-      <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-1 gap-1">
-        <button onclick="setPairMode('AUTO')" id="btnPairAUTO" class="pair-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-500 text-slate-950 shadow">
-          AUTO
-        </button>
-        <button onclick="setPairMode('GOLD')" id="btnPairGOLD" class="pair-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
-          XAUUSD
-        </button>
-        <button onclick="setPairMode('CRYPTO')" id="btnPairCRYPTO" class="pair-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
-          BTCUSD
-        </button>
-        <button onclick="openPairConfigModal()" title="Atur Suffix Simbol Broker" class="p-1.5 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-slate-800 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Right: Account Switcher (Broker + Login + Password) -->
-      <div class="flex items-center gap-2">
-        <div class="relative">
-          <select id="accountSelector" onchange="switchAccount(this.value)" class="appearance-none bg-slate-900 border border-slate-700/80 hover:border-cyan-500/50 text-xs sm:text-sm font-medium text-white rounded-xl pl-3 pr-8 py-2 focus:outline-none focus:border-cyan-400 cursor-pointer max-w-[180px] sm:max-w-[230px] truncate">
-          </select>
-          <svg class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-          </svg>
+      <!-- Right Controls: Live Quote & DB Settings Toggle -->
+      <div class="flex items-center gap-2.5">
+        <div class="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
+          <div>
+            <span class="text-slate-500 text-[10px] uppercase block">Simbol</span>
+            <span id="val-symbol" class="font-bold text-amber-400">-</span>
+          </div>
+          <div class="h-6 w-px bg-slate-800"></div>
+          <div>
+            <span class="text-slate-500 text-[10px] uppercase block">Bid / Ask</span>
+            <span id="val-price" class="font-mono font-semibold text-slate-100 tabular-nums">-</span>
+          </div>
+          <div class="h-6 w-px bg-slate-800"></div>
+          <div>
+            <span class="text-slate-500 text-[10px] uppercase block">Spread</span>
+            <span id="val-spread" class="font-mono font-semibold text-sky-400 tabular-nums">-</span>
+          </div>
         </div>
 
-        <button onclick="openAccountModal()" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-semibold text-cyan-300 flex items-center gap-1.5 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
-          </svg>
-          <span>Login / Akun</span>
+        <button onclick="toggleDbDrawer()" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 transition">
+          Database
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Firebase URL Bar -->
+    <div id="db-drawer" class="hidden border-t border-slate-800/80 bg-slate-950/95 px-4 sm:px-6 py-3">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <span class="text-xs text-slate-400 shrink-0">Firebase RTDB URL:</span>
+        <input id="input-firebase" type="text"
+          class="flex-1 px-3 py-1.5 text-xs bg-slate-900 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400 font-mono text-slate-200" />
+        <button onclick="saveFirebaseUrl()"
+          class="px-4 py-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg transition">
+          Simpan & Sinkronkan
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-    <!-- Top Status Banner -->
-    <div class="rounded-2xl bg-slate-900/80 border border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <span id="stepBadge" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-          INIT
-        </span>
-        <p id="waitingDetailText" class="text-xs sm:text-sm text-slate-300 truncate">
-          Memuat telemetri STARRI v11.80 Dual-Asset...
-        </p>
-      </div>
-      <div class="flex items-center gap-4 text-xs font-mono text-slate-400 shrink-0">
-        <span>Algo MT5: <strong id="algoStatusText" class="text-emerald-400">--</strong></span>
-        <span>Ping: <strong id="heartbeatText" class="text-slate-200">#0</strong></span>
-      </div>
-    </div>
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden px-4 py-3 rounded-xl text-xs font-medium bg-emerald-500/10 border border-emerald-500/30 text-emerald-300"></div>
 
-    <!-- 4 KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      
-      <!-- Card 1: Balance & Equity -->
-      <div class="rounded-2xl bg-[#0c1222] border border-slate-800/90 p-4 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-400">Balance & Live Equity</span>
-          <span id="floatingBadge" class="px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-slate-800 text-slate-300 tabular-nums">$0.00</span>
-        </div>
-        <div class="my-2">
-          <div id="equityVal" class="text-2xl font-bold font-mono text-white tabular-nums">$0.00</div>
-          <div class="text-xs text-slate-400 mt-0.5 font-mono">Balance: <span id="balanceVal" class="text-slate-200">$0.00</span></div>
-        </div>
-        <div class="text-[11px] text-slate-500 flex items-center justify-between pt-2 border-t border-slate-800/70 font-mono">
-          <span id="activeServerLabel" class="truncate max-w-[130px]">Broker Server</span>
-          <span id="activeLoginLabel" class="text-cyan-400 font-semibold">#000000</span>
-        </div>
-      </div>
-
-      <!-- Card 2: Active Symbol & Quote -->
-      <div class="rounded-2xl bg-[#0c1222] border border-slate-800/90 p-4 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span id="activeSymbolVal" class="text-sm font-bold font-mono text-amber-400">XAUUSD</span>
-            <span id="scheduleBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">MON-FRI GOLD</span>
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: RADAR TRANSPARANSI — SEDANG MENUNGGU APA SEKARANG?         -->
+    <!-- ===================================================================== -->
+    <section class="glass-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Radar Status Mesin</span>
+            <span id="step-badge" class="px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-slate-800 text-slate-300 border border-slate-700">
+              INIT
+            </span>
+            <span id="regime-pill" class="px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              WAIT
+            </span>
           </div>
-          <span class="text-xs font-mono text-slate-400">Spread: <strong id="spreadVal" class="text-white">0</strong> pts</span>
+          <h2 id="val-waiting" class="text-sm sm:text-base font-semibold text-white leading-snug">
+            Menghubungkan ke telemetri STARRI v12.00 di MT5...
+          </h2>
+          <p id="waiting-explanation" class="text-xs text-slate-400">
+            Memuat diagnosa kondisi pasar, filter sesi, dan pemicu entry M5.
+          </p>
         </div>
-        <div class="my-2 flex items-baseline justify-between gap-2">
-          <div>
-            <div class="text-[10px] uppercase tracking-wider text-slate-500">BID</div>
-            <div id="bidVal" class="text-xl font-bold font-mono text-rose-400 tabular-nums">0.00</div>
-          </div>
-          <div class="text-right">
-            <div class="text-[10px] uppercase tracking-wider text-slate-500">ASK</div>
-            <div id="askVal" class="text-xl font-bold font-mono text-emerald-400 tabular-nums">0.00</div>
-          </div>
-        </div>
-        <div class="text-[11px] text-slate-500 flex items-center justify-between pt-2 border-t border-slate-800/70 font-mono">
-          <span>Trigger Buy: <span id="trigBuyVal" class="text-emerald-400">--</span></span>
-          <span>Sell: <span id="trigSellVal" class="text-rose-400">--</span></span>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button id="btn-news-pause" onclick="toggleNewsPause()"
+            class="px-4 py-2.5 rounded-xl text-xs font-semibold border transition bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800">
+            News Pause: OFF
+          </button>
         </div>
       </div>
 
-      <!-- Card 3: Gemini AI Regime -->
-      <div class="rounded-2xl bg-[#0c1222] border border-slate-800/90 p-4 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-400">Gemini AI Regime (15m)</span>
-          <span id="apiKeyBadge" class="px-2 py-0.5 rounded text-[11px] font-mono bg-purple-500/15 text-purple-300 border border-purple-500/30">Key #1/1</span>
+      <!-- 4-Gate Pipeline Stepper -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-800/80">
+        <!-- Gate 1 -->
+        <div id="gate-1" class="rounded-xl p-3.5 bg-slate-950/70 border border-slate-800/90 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">1. Gerbang Sesi & Guard</span>
+            <span id="gate-1-status" class="text-[11px] font-mono font-bold text-slate-400">-</span>
+          </div>
+          <p id="gate-1-desc" class="text-xs text-slate-300">Mengecek Algo Trading, jam sesi, & berita USD...</p>
         </div>
-        <div class="my-2">
-          <div id="geminiBiasVal" class="text-xl font-extrabold font-mono tracking-tight text-cyan-400">WAIT</div>
-          <div class="text-xs text-slate-400 mt-0.5 font-mono">Update: <span id="geminiUpdatedVal" class="text-slate-300">-</span></div>
+
+        <!-- Gate 2 -->
+        <div id="gate-2" class="rounded-xl p-3.5 bg-slate-950/70 border border-slate-800/90 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2. AI Regime (15 Menit)</span>
+            <span id="gate-2-status" class="text-[11px] font-mono font-bold text-slate-400">-</span>
+          </div>
+          <p id="gate-2-desc" class="text-xs text-slate-300">Analisa arah H1 + M15 + M5...</p>
         </div>
-        <div class="text-[11px] text-slate-500 flex items-center justify-between pt-2 border-t border-slate-800/70">
-          <span>Target RR Engine</span>
-          <span id="rrModeLabel" class="text-slate-300 font-mono">2.2 / 2.6 / 3.0</span>
+
+        <!-- Gate 3 -->
+        <div id="gate-3" class="rounded-xl p-3.5 bg-slate-950/70 border border-slate-800/90 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">3. Syarat Pullback M5</span>
+            <span id="gate-3-status" class="text-[11px] font-mono font-bold text-slate-400">-</span>
+          </div>
+          <p id="gate-3-desc" class="text-xs text-slate-300">Menunggu close candle M5...</p>
+        </div>
+
+        <!-- Gate 4 -->
+        <div id="gate-4" class="rounded-xl p-3.5 bg-slate-950/70 border border-slate-800/90 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">4. Eksekusi & Cashflow</span>
+            <span id="gate-4-status" class="text-[11px] font-mono font-bold text-slate-400">-</span>
+          </div>
+          <p id="gate-4-desc" class="text-xs text-slate-300">BE @ 0.85x SL • Pyramid @ 1.0x SL</p>
         </div>
       </div>
 
-      <!-- Card 4: Win Rate & 3-Layer Pyramid -->
-      <div class="rounded-2xl bg-[#0c1222] border border-slate-800/90 p-4 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-400">Win Rate & 3-Layer</span>
-          <span class="text-xs font-mono text-slate-400">Lot L1: <strong id="activeLotVal" class="text-emerald-400">0.01</strong></span>
+      <!-- Live Trigger & Indicator Checklist Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-1">
+        <div class="px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800/80">
+          <span class="text-[10px] uppercase text-slate-500 block">Trigger Close Buy</span>
+          <span id="val-trig-buy" class="text-xs font-mono font-bold text-emerald-400 tabular-nums">-</span>
         </div>
-        <div class="my-2 flex items-center justify-between">
-          <div>
-            <div id="winRateVal" class="text-2xl font-bold font-mono text-white tabular-nums">0.0%</div>
-            <div class="text-xs text-slate-400 font-mono"><span id="totalTradesVal">0</span> Closed Trades</div>
-          </div>
-          <div class="flex flex-col items-end gap-1.5">
-            <span id="layersCountVal" class="text-xs font-mono font-bold text-cyan-300">0 / 3 Layer</span>
-            <div class="flex gap-1.5">
-              <span id="layerDot1" class="w-6 h-2.5 rounded-sm bg-slate-800 border border-slate-700 transition-all"></span>
-              <span id="layerDot2" class="w-6 h-2.5 rounded-sm bg-slate-800 border border-slate-700 transition-all"></span>
-              <span id="layerDot3" class="w-6 h-2.5 rounded-sm bg-slate-800 border border-slate-700 transition-all"></span>
-            </div>
-          </div>
+        <div class="px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800/80">
+          <span class="text-[10px] uppercase text-slate-500 block">Trigger Close Sell</span>
+          <span id="val-trig-sell" class="text-xs font-mono font-bold text-rose-400 tabular-nums">-</span>
         </div>
-        <div class="text-[11px] text-slate-500 flex items-center justify-between pt-2 border-t border-slate-800/70 font-mono">
-          <span>Pyramid: @ 0.8x SL</span>
-          <span>Auto BE: @ 1.2x SL</span>
+        <div class="px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800/80">
+          <span class="text-[10px] uppercase text-slate-500 block">EMA 9 / EMA 20 (M5)</span>
+          <span id="val-emas" class="text-xs font-mono font-semibold text-slate-200 tabular-nums">-</span>
+        </div>
+        <div class="px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800/80">
+          <span class="text-[10px] uppercase text-slate-500 block">RSI(14) Bar Tutup</span>
+          <span id="val-rsi" class="text-xs font-mono font-bold text-sky-400 tabular-nums">-</span>
+        </div>
+        <div class="px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800/80">
+          <span class="text-[10px] uppercase text-slate-500 block">ATR(14) M5</span>
+          <span id="val-atr" class="text-xs font-mono font-semibold text-amber-300 tabular-nums">-</span>
+        </div>
+        <div class="px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800/80">
+          <span class="text-[10px] uppercase text-slate-500 block">Update AI Terakhir</span>
+          <span id="val-gemini-time" class="text-xs font-mono text-slate-300">-</span>
         </div>
       </div>
-
     </section>
 
-    <!-- Main Workspace: Chart (8 cols) + Controls (4 cols) -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      
-      <!-- Left: Live M5 Chart + Indicators -->
-      <div class="lg:col-span-8 rounded-2xl bg-[#0c1222] border border-slate-800/90 p-4 flex flex-col justify-between">
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: 5 KARTU METRIK UTAMA                                       -->
+    <!-- ===================================================================== -->
+    <section class="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-xs text-slate-400">Balance Akun</p>
+        <p id="val-balance" class="text-xl font-bold mt-1 font-mono text-white tabular-nums">$0.00</p>
+        <p class="text-[11px] text-slate-500 mt-1">Modal Real-time</p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-xs text-slate-400">Equity & Floating</p>
+        <p id="val-equity" class="text-xl font-bold mt-1 font-mono text-white tabular-nums">$0.00</p>
+        <p id="val-floating" class="text-xs font-mono mt-1 text-slate-400 tabular-nums">$0.00 (0.00%)</p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-xs text-slate-400">Win Rate (v12)</p>
+        <p id="val-winrate" class="text-xl font-bold mt-1 text-emerald-400 font-mono tabular-nums">0.0%</p>
+        <p id="val-trades" class="text-[11px] text-slate-400 mt-1">0 transaksi selesai</p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <p class="text-xs text-slate-400">Kapasitas Layer</p>
+        <p id="val-layers" class="text-xl font-bold mt-1 text-amber-400 font-mono tabular-nums">0 / 3</p>
+        <p class="text-[11px] text-slate-400 mt-1">Base Lot: <span id="val-lot-badge" class="font-mono text-slate-200">0.01</span></p>
+      </div>
+
+      <div class="col-span-2 md:col-span-1 glass-card rounded-2xl p-4">
+        <p class="text-xs text-slate-400">Pool Gemini Key</p>
+        <p id="val-keys" class="text-xl font-bold mt-1 text-sky-400 font-mono tabular-nums">#1 / 1</p>
+        <p class="text-[11px] text-slate-400 mt-1">Auto-Failover Aktif</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: LIVE M5 CHART + PANEL KONTROL                              -->
+    <!-- ===================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Live M5 Chart with Trigger & Position Lines -->
+      <div class="lg:col-span-2 glass-card rounded-2xl p-5 flex flex-col justify-between">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-3">
-            <h2 class="text-sm font-bold text-white flex items-center gap-2">
-              <span id="chartSymbolTitle" class="font-mono text-amber-400">XAUUSD</span>
-              <span class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-slate-800 text-slate-300">M5 LIVE</span>
-            </h2>
-            <div class="flex items-center gap-3 text-[11px] font-mono">
-              <span class="flex items-center gap-1 text-cyan-400"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span> EMA 20</span>
-              <span class="flex items-center gap-1 text-amber-400"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span> EMA 50</span>
-            </div>
+          <div>
+            <h2 class="text-sm font-bold text-white">Struktur Harga M5 & Level Pemicu Live</h2>
+            <p class="text-xs text-slate-400">
+              <span class="text-sky-400 font-medium">━ EMA 9</span> •
+              <span class="text-amber-400 font-medium">━ EMA 20</span> •
+              <span class="text-emerald-400 font-medium">┄ Trigger Buy</span> •
+              <span class="text-rose-400 font-medium">┄ Trigger Sell</span>
+            </p>
           </div>
-          <div id="hoverOhlc" class="text-[11px] font-mono text-slate-400">
-            Arahkan kursor ke candle untuk detail OHLC
-          </div>
+          <span id="chart-symbol-tag" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs font-mono font-semibold text-slate-300">
+            M5 • -
+          </span>
         </div>
-
-        <div class="relative w-full h-[330px] sm:h-[370px] rounded-xl bg-[#070b16] border border-slate-800/80 overflow-hidden">
-          <canvas id="priceChart" class="w-full h-full block cursor-crosshair"></canvas>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-800/80 font-mono text-xs">
-          <div class="bg-slate-900/70 rounded-xl px-3 py-2 border border-slate-800/70">
-            <div class="text-[10px] text-slate-500">EMA 20 (Fast)</div>
-            <div id="indEma8" class="font-semibold text-cyan-400 mt-0.5">--</div>
-          </div>
-          <div class="bg-slate-900/70 rounded-xl px-3 py-2 border border-slate-800/70">
-            <div class="text-[10px] text-slate-500">EMA 50 (Slow)</div>
-            <div id="indEma21" class="font-semibold text-amber-400 mt-0.5">--</div>
-          </div>
-          <div class="bg-slate-900/70 rounded-xl px-3 py-2 border border-slate-800/70">
-            <div class="flex justify-between text-[10px] text-slate-500">
-              <span>RSI (14)</span>
-              <span id="indRsiState" class="text-slate-400">NEUTRAL</span>
-            </div>
-            <div id="indRsi" class="font-semibold text-white mt-0.5">50.0</div>
-          </div>
-          <div class="bg-slate-900/70 rounded-xl px-3 py-2 border border-slate-800/70">
-            <div class="text-[10px] text-slate-500">ATR M5 (Volatilitas)</div>
-            <div id="indAtr" class="font-semibold text-purple-300 mt-0.5">--</div>
-          </div>
+        <div class="relative w-full h-72 bg-[#070b14] rounded-xl border border-slate-800/90 overflow-hidden">
+          <canvas id="m5Chart" class="w-full h-full block"></canvas>
         </div>
       </div>
 
-      <!-- Right: Remote Control Panel -->
-      <div class="lg:col-span-4 rounded-2xl bg-[#0c1222] border border-slate-800/90 p-4 flex flex-col justify-between space-y-4">
-        <div>
-          <div class="flex items-center justify-between pb-3 border-b border-slate-800/80">
-            <h2 class="text-sm font-bold text-white">Kontrol EA v11.80</h2>
-            <span class="text-[11px] font-mono text-emerald-400">Sinkron Real-Time</span>
-          </div>
-
-          <!-- 1. Lot Size Control -->
-          <div class="mt-4">
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Base Lot Layer 1</label>
+      <!-- Control Panel -->
+      <div class="glass-card rounded-2xl p-5 space-y-5 flex flex-col justify-between">
+        <div class="space-y-4">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Pengaturan Lot Layer 1</h2>
             <div class="flex gap-2">
-              <input type="number" step="0.01" min="0.01" max="5.00" id="inputLotSize" value="0.01"
-                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-emerald-400" />
-              <button onclick="updateRemoteLot()" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-emerald-500/10">
-                Simpan
+              <input id="input-lot" type="number" step="0.01" min="0.01" max="0.50" value="0.01"
+                class="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-700 rounded-xl focus:outline-none focus:border-amber-400 font-mono text-white" />
+              <button onclick="updateLotSize()"
+                class="px-4 py-2 text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl transition shrink-0">
+                Terapkan
               </button>
             </div>
+            <!-- Quick Lot Presets -->
             <div class="grid grid-cols-4 gap-1.5 mt-2">
-              <button onclick="quickSetLot(0.01)" class="py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-300">0.01</button>
-              <button onclick="quickSetLot(0.02)" class="py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-300">0.02</button>
-              <button onclick="quickSetLot(0.05)" class="py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-300">0.05</button>
-              <button onclick="quickSetLot(0.10)" class="py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-300">0.10</button>
+              <button onclick="setQuickLot(0.01)" class="py-1 text-[11px] font-mono rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">0.01</button>
+              <button onclick="setQuickLot(0.02)" class="py-1 text-[11px] font-mono rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">0.02</button>
+              <button onclick="setQuickLot(0.05)" class="py-1 text-[11px] font-mono rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">0.05</button>
+              <button onclick="setQuickLot(0.10)" class="py-1 text-[11px] font-mono rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">0.10</button>
             </div>
+            <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">
+              Mode Trend: L1 <strong class="text-slate-200">1.0x</strong>, L2 <strong class="text-slate-200">0.7x</strong>, L3 <strong class="text-slate-200">0.5x</strong>. Mode Counter: terkunci <strong class="text-slate-200">1 Layer</strong>.
+            </p>
           </div>
 
-          <!-- 2. Remote News Pause Switch -->
-          <div class="mt-4 p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-            <div>
-              <div class="text-xs font-bold text-white">Jeda Entry (News Pause)</div>
-              <div class="text-[11px] text-slate-400">Tahan entry baru dari jarak jauh</div>
-            </div>
-            <button id="btnNewsPause" onclick="toggleRemoteNewsPause()" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition bg-slate-800 text-slate-300 border border-slate-700">
-              OFF
-            </button>
-          </div>
-
-          <!-- 3. Gemini API Key Pool Manager -->
-          <div class="mt-4 pt-4 border-t border-slate-800/80">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-medium text-slate-300">Rotasi Gemini API Key</span>
-              <button onclick="resetApiKeyIndex()" class="text-[11px] font-mono text-cyan-400 hover:underline">Reset ke #1</button>
-            </div>
+          <div class="pt-4 border-t border-slate-800/80">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Manajemen Gemini API Key</h2>
             <div class="flex gap-2">
-              <input type="password" id="inputNewApiKey" placeholder="Paste AIzaSy... baru"
-                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-400" />
-              <button onclick="addGeminiApiKey()" class="shrink-0 px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 font-semibold text-xs transition">
+              <input id="input-apikey" type="password" placeholder="Tempel AIzaSy..."
+                class="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl focus:outline-none focus:border-amber-400 font-mono text-white" />
+              <button onclick="addApiKey()"
+                class="px-3.5 py-2 text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 rounded-xl transition shrink-0">
                 + Key
               </button>
             </div>
-            <p class="text-[11px] text-slate-500 mt-1.5">Otomatis berpindah key saat limit kuota harian tercapai.</p>
+            <div id="key-list" class="mt-2.5 space-y-1.5 max-h-28 overflow-y-auto pr-1">
+              <p class="text-[11px] text-slate-500">Memuat daftar key dari Firebase...</p>
+            </div>
           </div>
         </div>
 
-        <!-- Schedule Info Footer -->
-        <div class="p-3 rounded-xl bg-gradient-to-r from-amber-500/10 to-cyan-500/10 border border-slate-800 text-[11px] space-y-1">
-          <div class="flex justify-between">
-            <span class="text-slate-400">Senin – Jumat:</span>
-            <span id="schedGoldLabel" class="font-mono font-semibold text-amber-300">XAUUSD (Pre-Close 22:30)</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Sabtu – Minggu:</span>
-            <span id="schedCryptoLabel" class="font-mono font-semibold text-cyan-300">BTCUSD (24/7 Crypto Mode)</span>
-          </div>
+        <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+          <span>Target RR Cashflow:</span>
+          <span class="font-mono text-slate-200">Trend 1:1.35 • Bounce 1:1.15</span>
         </div>
       </div>
-
     </section>
 
-    <!-- Bottom Section: Active 3-Layer Pyramiding Positions -->
-    <section class="rounded-2xl bg-[#0c1222] border border-slate-800/90 overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: TRANSPARANSI TRANSAKSI (ACTIVE LAYERS + AUDIT LOG)         -->
+    <!-- ===================================================================== -->
+    <section class="glass-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
         <div class="flex items-center gap-2">
-          <h3 class="text-sm font-bold text-white">Posisi Aktif (3-Layer Smart Pyramid)</h3>
-          <span id="tableCountBadge" class="px-2 py-0.5 rounded-full text-xs font-mono bg-slate-800 text-slate-300">0</span>
+          <button id="tab-btn-active" onclick="switchTxTab('active')"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition">
+            Transaksi Aktif (<span id="tab-count-active">0</span>)
+          </button>
+          <button id="tab-btn-history" onclick="switchTxTab('history')"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition">
+            Log Audit Sesi (<span id="tab-count-history">0</span>)
+          </button>
         </div>
-        <span class="text-xs text-slate-400 font-mono">Auto BE @ 1.2x SL • Trail @ 1.6x SL</span>
+
+        <div class="flex items-center gap-2 text-[11px] text-slate-400">
+          <span>Auto-BE aktif di <strong class="text-emerald-400">0.85× SL</strong> • Trailing di <strong class="text-sky-400">1.15× SL</strong></span>
+        </div>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-slate-800/80 text-[11px] font-mono uppercase text-slate-400 bg-slate-900/40">
-              <th class="py-2.5 px-4">Layer</th>
-              <th class="py-2.5 px-4">Ticket</th>
-              <th class="py-2.5 px-4">Pair</th>
-              <th class="py-2.5 px-4">Tipe</th>
-              <th class="py-2.5 px-4">Lot</th>
-              <th class="py-2.5 px-4">Entry</th>
-              <th class="py-2.5 px-4">Stop Loss</th>
-              <th class="py-2.5 px-4">Take Profit</th>
-              <th class="py-2.5 px-4">RR</th>
-              <th class="py-2.5 px-4">Waktu Buka</th>
-              <th class="py-2.5 px-4 text-right">Floating P/L</th>
-            </tr>
-          </thead>
-          <tbody id="positionsTableBody" class="divide-y divide-slate-800/60 text-xs font-mono">
-            <tr>
-              <td colspan="11" class="py-8 text-center text-slate-500 font-sans">
-                Belum ada layer aktif. Mesin memindai momentum pullback / breakout M5...
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- Tab 1: Active Layers Transparent Cards + Table -->
+      <div id="panel-tx-active" class="space-y-3">
+        <div id="active-layers-container" class="space-y-3">
+          <div class="py-8 text-center text-xs text-slate-500">
+            Belum ada transaksi aktif. Mesin sedang memindai setup pullback M5 berkualitas.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Session Audit Trail (Auto-tracked opens, BE locks, and closes) -->
+      <div id="panel-tx-history" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <p class="text-xs text-slate-400">Catatan otomatis setiap pembukaan layer, penguncian Break-Even, dan penutupan posisi selama dashboard aktif.</p>
+          <button onclick="clearAuditLog()" class="px-2.5 py-1 text-[11px] rounded-lg bg-slate-900 hover:bg-rose-950/50 text-slate-400 hover:text-rose-300 border border-slate-800 transition">
+            Hapus Log
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2 px-3">Waktu</th>
+                <th class="py-2 px-3">Event</th>
+                <th class="py-2 px-3">Ticket / Layer</th>
+                <th class="py-2 px-3">Arah & Lot</th>
+                <th class="py-2 px-3">Harga Entry → SL / TP</th>
+                <th class="py-2 px-3 text-right">Estimasi P/L</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody" class="divide-y divide-slate-800/60 font-mono text-[11px]">
+              <tr><td colspan="6" class="py-6 text-center font-sans text-slate-500">Belum ada riwayat aktivitas tercatat di sesi ini.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Modal 1: Login & Ganti Akun Trading (Nama Broker + Nomor Akun + Password) -->
-  <div id="accountModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="bg-[#0c1222] border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-bold text-white">Login / Ganti Akun Trading</h3>
-        <button onclick="closeAccountModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-
-      <!-- Daftar Akun Tersimpan -->
-      <div id="savedAccountsList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
-
-      <!-- Form Login MT5 Biasa -->
-      <div class="pt-3 border-t border-slate-800 space-y-3">
-        <div class="text-xs font-bold text-cyan-400">Login Akun Trading Baru</div>
-        
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Nama Broker / Server</label>
-          <input type="text" id="loginBrokerServer" placeholder="Contoh: Valetax-Live atau HFM-Real" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
-          <div class="flex flex-wrap gap-1.5 mt-1.5">
-            <button type="button" onclick="fillBrokerServer('Valetax-Live')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300">Valetax-Live</button>
-            <button type="button" onclick="fillBrokerServer('Valetax-Demo')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300">Valetax-Demo</button>
-            <button type="button" onclick="fillBrokerServer('HFM-Real')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300">HFM-Real</button>
-            <button type="button" onclick="fillBrokerServer('Headway-Real')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300">Headway-Real</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Nomor Akun (Login)</label>
-            <input type="text" inputmode="numeric" id="loginAccountNum" placeholder="Misal: 88123456" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-400">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Password Trading</label>
-            <div class="relative">
-              <input type="password" id="loginAccountPass" placeholder="••••••••" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-3 pr-8 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-400">
-              <button type="button" onclick="togglePassVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-[11px] font-mono">
-                👁
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Simbol Gold Broker</label>
-            <input type="text" id="loginGoldSym" value="XAUUSD" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-mono text-amber-300">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Simbol Crypto Broker</label>
-            <input type="text" id="loginCryptoSym" value="BTCUSD" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-mono text-cyan-300">
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button onclick="closeAccountModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Batal</button>
-          <button onclick="submitTradingLogin()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-lg shadow-emerald-500/15">
-            Login & Simpan
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 2: Pengaturan Pair & Suffix Broker -->
-  <div id="pairModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="bg-[#0c1222] border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-bold text-white">Pengaturan Pair & Suffix Broker</h3>
-        <button onclick="closePairConfigModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-      <p class="text-xs text-slate-400">
-        Sesuaikan nama pair jika broker memakai akhiran huruf (contoh: <code class="text-amber-300">XAUUSDm</code>, <code class="text-amber-300">XAUUSD.a</code>, atau <code class="text-cyan-300">BTCUSDm</code>).
-      </p>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Pair Senin – Jumat (Gold)</label>
-          <input type="text" id="editGoldSym" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-amber-300">
-        </div>
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Pair Sabtu – Minggu (Crypto)</label>
-          <input type="text" id="editCryptoSym" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-cyan-300">
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closePairConfigModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Batal</button>
-        <button onclick="savePairSymbols()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Terapkan Pair</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    // =========================================================================
-    // 1. KONFIGURASI INTERNAL & MANAJEMEN AKUN TRADING (TANPA INPUT FIREBASE)
-    // =========================================================================
-    const CLOUD_ENDPOINT = 'https://gold-2904d-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const DEFAULT_DB = "https://gold-2904d-default-rtdb.asia-southeast1.firebasedatabase.app";
+    let firebaseUrl = localStorage.getItem("starri_v12_db") || DEFAULT_DB;
+    document.getElementById("input-firebase").value = firebaseUrl;
 
-    let savedAccounts = JSON.parse(localStorage.getItem('starri_mt5_accounts_v2')) || [];
-    let selectedLogin = localStorage.getItem('starri_selected_login') || 'AUTO';
-    let pairMode = localStorage.getItem('starri_pair_mode') || 'AUTO';
-    let remoteNewsPauseState = false;
-    let latestBotData = null;
-    let hoverIndex = -1;
+    let remoteNewsPause = false;
+    let lotInitialized = false;
+    let cachedKeys = [];
+    let lastHeartbeat = -1;
+    let staleCounter = 0;
 
-    function getActiveAccountObj() {
-      if (selectedLogin === 'AUTO') return null;
-      return savedAccounts.find(a => String(a.login) === String(selectedLogin)) || null;
+    // Local Audit Trail State
+    let previousTicketsMap = JSON.parse(localStorage.getItem("starri_prev_tickets_v12") || "{}");
+    let auditLogs = JSON.parse(localStorage.getItem("starri_audit_logs_v12") || "[]");
+
+    function toggleDbDrawer() {
+      document.getElementById("db-drawer").classList.toggle("hidden");
     }
 
-    function saveAccountsState() {
-      localStorage.setItem('starri_mt5_accounts_v2', JSON.stringify(savedAccounts));
-      localStorage.setItem('starri_selected_login', String(selectedLogin));
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
-    function renderAccountDropdown() {
-      const sel = document.getElementById('accountSelector');
-      sel.innerHTML = '';
+    function switchTxTab(tab) {
+      const activeBtn = document.getElementById("tab-btn-active");
+      const histBtn = document.getElementById("tab-btn-history");
+      const activePanel = document.getElementById("panel-tx-active");
+      const histPanel = document.getElementById("panel-tx-history");
 
-      const autoOpt = document.createElement('option');
-      autoOpt.value = 'AUTO';
-      autoOpt.textContent = latestBotData && latestBotData.account_login
-        ? `${latestBotData.account_server || 'MT5'} • #${latestBotData.account_login}`
-        : 'Akun Aktif MT5';
-      if (selectedLogin === 'AUTO') autoOpt.selected = true;
-      sel.appendChild(autoOpt);
+      if (tab === "active") {
+        activeBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition";
+        histBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition";
+        activePanel.classList.remove("hidden");
+        histPanel.classList.add("hidden");
+      } else {
+        histBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition";
+        activeBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition";
+        histPanel.classList.remove("hidden");
+        activePanel.classList.add("hidden");
+      }
+    }
 
-      savedAccounts.forEach(acc => {
-        const opt = document.createElement('option');
-        opt.value = String(acc.login);
-        opt.textContent = `${acc.server} • #${acc.login}`;
-        if (String(selectedLogin) === String(acc.login)) opt.selected = true;
-        sel.appendChild(opt);
+    function saveFirebaseUrl() {
+      const val = document.getElementById("input-firebase").value.trim().replace(/\/+$/, "");
+      if (!val.startsWith("http")) return alert("URL Firebase harus diawali https://");
+      firebaseUrl = val;
+      localStorage.setItem("starri_v12_db", firebaseUrl);
+      lotInitialized = false;
+      document.getElementById("db-drawer").classList.add("hidden");
+      showToast("URL Firebase diperbarui. Menyinkronkan STARRI v12.00...");
+      pollAll();
+    }
+
+    function setQuickLot(val) {
+      document.getElementById("input-lot").value = val.toFixed(2);
+      updateLotSize();
+    }
+
+    async function updateLotSize() {
+      const lot = parseFloat(document.getElementById("input-lot").value);
+      if (isNaN(lot) || lot < 0.01) return alert("Minimal lot adalah 0.01");
+      await fetch(`${firebaseUrl}/config.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lot_size: Number(lot.toFixed(2)) })
+      });
+      showToast(`Base Lot diubah ke ${lot.toFixed(2)} — Tersinkron otomatis ke MT5.`);
+    }
+
+    async function toggleNewsPause() {
+      const nextState = !remoteNewsPause;
+      await fetch(`${firebaseUrl}/config.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ news_pause: nextState })
+      });
+      remoteNewsPause = nextState;
+      renderNewsButton();
+      showToast(nextState ? "Remote News Pause DIAKTIFKAN." : "Remote News Pause DIMATIKAN.");
+    }
+
+    function renderNewsButton() {
+      const btn = document.getElementById("btn-news-pause");
+      if (remoteNewsPause) {
+        btn.textContent = "News Pause: ON (AKTIF)";
+        btn.className = "px-4 py-2.5 rounded-xl text-xs font-bold border transition bg-rose-500/20 border-rose-500/40 text-rose-300 hover:bg-rose-500/30";
+      } else {
+        btn.textContent = "News Pause: OFF";
+        btn.className = "px-4 py-2.5 rounded-xl text-xs font-semibold border transition bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800";
+      }
+    }
+
+    async function addApiKey() {
+      const keyInput = document.getElementById("input-apikey");
+      const newKey = keyInput.value.trim();
+      if (newKey.length < 15) return alert("Masukkan Gemini API Key yang valid.");
+      if (!cachedKeys.includes(newKey)) {
+        cachedKeys.push(newKey);
+        await fetch(`${firebaseUrl}/config/api_keys.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(cachedKeys)
+        });
+        showToast(`API Key ditambahkan! Total pool: ${cachedKeys.length} key.`);
+      } else {
+        showToast("API Key tersebut sudah ada di dalam pool.");
+      }
+      keyInput.value = "";
+      fetchConfig();
+    }
+
+    async function removeApiKey(index) {
+      if (!confirm(`Hapus API Key #${index + 1} dari pool?`)) return;
+      cachedKeys.splice(index, 1);
+      await fetch(`${firebaseUrl}/config/api_keys.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cachedKeys)
+      });
+      showToast(`API Key #${index + 1} dihapus.`);
+      fetchConfig();
+    }
+
+    async function fetchConfig() {
+      try {
+        const res = await fetch(`${firebaseUrl}/config.json`);
+        const cfg = await res.json();
+        if (!cfg) return;
+
+        remoteNewsPause = Boolean(cfg.news_pause);
+        renderNewsButton();
+
+        if (!lotInitialized && cfg.lot_size) {
+          document.getElementById("input-lot").value = Number(cfg.lot_size).toFixed(2);
+          lotInitialized = true;
+        }
+
+        let keys = [];
+        if (Array.isArray(cfg.api_keys)) {
+          keys = cfg.api_keys.filter(Boolean);
+        } else if (cfg.api_keys && typeof cfg.api_keys === "object") {
+          keys = Object.values(cfg.api_keys).filter(Boolean);
+        }
+        if (cfg.api_key && !keys.includes(cfg.api_key)) keys.unshift(cfg.api_key);
+        cachedKeys = keys;
+
+        const keyListEl = document.getElementById("key-list");
+        if (cachedKeys.length === 0) {
+          keyListEl.innerHTML = `<p class="text-[11px] text-slate-500">Belum ada API Key tersimpan di Firebase.</p>`;
+        } else {
+          keyListEl.innerHTML = cachedKeys.map((k, idx) => {
+            const masked = `${k.slice(0, 8)}••••${k.slice(-4)}`;
+            return `
+              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800/90 text-[11px] font-mono">
+                <span class="text-slate-300"><strong class="text-sky-400">#${idx + 1}</strong> ${masked}</span>
+                <button onclick="removeApiKey(${idx})" class="text-slate-500 hover:text-rose-400 transition">Hapus</button>
+              </div>
+            `;
+          }).join("");
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function updatePipelineTransparency(d) {
+      const step = d.condition_step || "INIT";
+      const bias = d.gemini_bias || "WAIT";
+      const digits = Number(d.digits || 2);
+      const rsi = Number(d.rsi || 50);
+      const ema9 = Number(d.ema8 || 0);
+      const ema20 = Number(d.ema21 || 0);
+      const trigBuy = Number(d.trigger_buy || 0);
+      const trigSell = Number(d.trigger_sell || 0);
+      const layers = Number(d.open_positions || 0);
+      const maxLayers = Number(d.max_positions || 3);
+
+      document.getElementById("step-badge").textContent = step;
+      document.getElementById("val-waiting").textContent = d.waiting_detail || "-";
+
+      // Penjelasan human-readable mengapa bot sedang menunggu
+      const explanations = {
+        "ALGO_OFF": "Eksekusi ditahan karena tombol Algo Trading di terminal MT5 dalam keadaan nonaktif.",
+        "MARKET_BREAK": "Sesi perdagangan simbol sedang tutup/jeda di server broker. Bot menunggu likuiditas dibuka.",
+        "SESSION_FILTER": "Bot sengaja menahan entry di luar jam sesi aktif XAUUSD untuk menghindari jebakan sideways.",
+        "WEEKEND_GUARD": "Pengaman akhir pekan aktif: menutup dan menahan entry XAUUSD menjelang penutupan pasar Jumat.",
+        "NEWS_GUARD": "Filter berita berdampak tinggi aktif: menahan posisi baru untuk menghindari pelebaran spread ekstrem.",
+        "AI_WAIT": "AI & Multi-Timeframe mendeteksi pasar sedang sideways/ambigu (RSI netral atau jarak EMA terlalu sempit).",
+        "SCAN_PULLBACK": `Regime ${bias} aktif! Bot menunggu candle M5 baru ditutup setelah menyentuh EMA 9 (${ema9.toFixed(digits)}) dan menembus level trigger.`,
+        "PYRAMID_ACTIVE": `Posisi berjalan (${layers}/${maxLayers} layer). Mengawal Break-Even otomatis di 0.85× SL dan mencari peluang pyramid jika profit ≥ 1.0× SL.`
+      };
+      document.getElementById("waiting-explanation").textContent = explanations[step] || "Memantau struktur M5 secara real-time.";
+
+      // Gate 1: Session & Guard
+      const g1Blocked = ["ALGO_OFF", "MARKET_BREAK", "SESSION_FILTER", "WEEKEND_GUARD", "NEWS_GUARD"].includes(step);
+      setGateCard("gate-1", !g1Blocked, g1Blocked ? "TERTAHAN" : "LOLOS",
+        g1Blocked ? `Tertahan di ${step}` : `Sesi ${d.symbol} aktif & bebas blokir news.`);
+
+      // Gate 2: AI Regime
+      const g2Pass = !g1Blocked && bias !== "WAIT" && bias !== "SESSION_OFF" && bias !== "NEWS_PAUSE" && bias !== "WEEKEND_CLOSE";
+      setGateCard("gate-2", g2Pass, g2Pass ? bias : "WAIT",
+        g2Pass ? `Arah terkonfirmasi (Key #${Number(d.active_key_index || 0) + 1})` : "Menunggu tren H1+M15+M5 keluar dari zona sideways.");
+
+      // Gate 3: Pullback M5 Trigger
+      let g3Desc = "Menunggu arah AI Regime aktif terlebih dahulu.";
+      if (g2Pass) {
+        if (bias.includes("BUY")) {
+          const rsiOk = rsi >= 52 && rsi <= 70;
+          g3Desc = `Cari Close > ${trigBuy.toFixed(digits)} • RSI ${rsi.toFixed(1)} (${rsiOk ? "OK 52-70" : "Butuh 52-70"})`;
+        } else {
+          const rsiOk = rsi <= 48 && rsi >= 30;
+          g3Desc = `Cari Close < ${trigSell.toFixed(digits)} • RSI ${rsi.toFixed(1)} (${rsiOk ? "OK 30-48" : "Butuh 30-48"})`;
+        }
+      }
+      setGateCard("gate-3", layers > 0, layers > 0 ? "TERPENUHI" : (g2Pass ? "MEMINDAI" : "MENUNGGU"), g3Desc);
+
+      // Gate 4: Execution & Cashflow
+      setGateCard("gate-4", layers > 0, `${layers}/${maxLayers} LAYER`,
+        layers > 0 ? "Mengawal Auto-BE (0.85× SL) & Trailing (1.15× SL)" : "Siap eksekusi otomatis saat candle M5 tutup.");
+    }
+
+    function setGateCard(id, isGreen, statusText, descText) {
+      const card = document.getElementById(id);
+      const statusEl = document.getElementById(`${id}-status`);
+      const descEl = document.getElementById(`${id}-desc`);
+
+      statusEl.textContent = statusText;
+      descEl.textContent = descText;
+
+      if (isGreen) {
+        card.className = "rounded-xl p-3.5 bg-emerald-950/20 border border-emerald-500/30 space-y-1";
+        statusEl.className = "text-[11px] font-mono font-bold text-emerald-400";
+      } else {
+        card.className = "rounded-xl p-3.5 bg-slate-950/70 border border-slate-800/90 space-y-1";
+        statusEl.className = "text-[11px] font-mono font-bold text-amber-400";
+      }
+    }
+
+    function trackAuditEvents(currentLayers, digits) {
+      const currentMap = {};
+      const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      let changed = false;
+
+      currentLayers.forEach(l => {
+        const t = String(l.ticket);
+        currentMap[t] = l;
+
+        const prev = previousTicketsMap[t];
+        if (!prev) {
+          // New Position Opened
+          auditLogs.unshift({
+            time: nowStr,
+            event: "OPEN LAYER",
+            badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+            ticket: `#${t} (L${l.layer})`,
+            side: `${l.type} ${Number(l.lot).toFixed(2)}`,
+            prices: `${Number(l.entry).toFixed(digits)} → TP ${Number(l.tp).toFixed(digits)}`,
+            pnl: Number(l.profit || 0)
+          });
+          changed = true;
+        } else {
+          // Check if SL moved to Break-Even
+          const isBuy = l.type === "BUY";
+          const wasBE = isBuy ? prev.sl >= prev.entry : (prev.sl > 0 && prev.sl <= prev.entry);
+          const isBE = isBuy ? l.sl >= l.entry : (l.sl > 0 && l.sl <= l.entry);
+          if (!wasBE && isBE) {
+            auditLogs.unshift({
+              time: nowStr,
+              event: "BE LOCKED",
+              badgeClass: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+              ticket: `#${t} (L${l.layer})`,
+              side: `${l.type} ${Number(l.lot).toFixed(2)}`,
+              prices: `SL ditarik aman ke ${Number(l.sl).toFixed(digits)}`,
+              pnl: Number(l.profit || 0)
+            });
+            changed = true;
+          }
+        }
       });
 
-      const activeAcc = getActiveAccountObj();
-      const goldSym = activeAcc ? activeAcc.goldSymbol : (localStorage.getItem('starri_gold_sym') || 'XAUUSD');
-      const cryptoSym = activeAcc ? activeAcc.cryptoSymbol : (localStorage.getItem('starri_crypto_sym') || 'BTCUSD');
+      // Check Closed Positions
+      Object.keys(previousTicketsMap).forEach(t => {
+        if (!currentMap[t]) {
+          const old = previousTicketsMap[t];
+          const finalPnl = Number(old.profit || 0);
+          auditLogs.unshift({
+            time: nowStr,
+            event: finalPnl >= 0 ? "CLOSED PROFIT" : "CLOSED LOSS",
+            badgeClass: finalPnl >= 0
+              ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+              : "bg-rose-500/15 text-rose-300 border-rose-500/30",
+            ticket: `#${t} (L${old.layer})`,
+            side: `${old.type} ${Number(old.lot).toFixed(2)}`,
+            prices: `Entry ${Number(old.entry).toFixed(digits)}`,
+            pnl: finalPnl
+          });
+          changed = true;
+        }
+      });
 
-      document.getElementById('btnPairGOLD').textContent = goldSym;
-      document.getElementById('btnPairCRYPTO').textContent = cryptoSym;
-      document.getElementById('schedGoldLabel').textContent = `${goldSym} (Pre-Close 22:30)`;
-      document.getElementById('schedCryptoLabel').textContent = `${cryptoSym} (24/7 Crypto Mode)`;
-    }
+      previousTicketsMap = currentMap;
+      localStorage.setItem("starri_prev_tickets_v12", JSON.stringify(previousTicketsMap));
 
-    async function switchAccount(val) {
-      selectedLogin = val;
-      saveAccountsState();
-      renderAccountDropdown();
-
-      const acc = getActiveAccountObj();
-      if (acc) {
-        await patchCloudConfig({
-          target_login: Number(acc.login),
-          target_server: acc.server,
-          target_password: acc.password || '',
-          gold_symbol: acc.goldSymbol || 'XAUUSD',
-          crypto_symbol: acc.cryptoSymbol || 'BTCUSD'
-        });
-        showToast(`Beralih ke ${acc.server} (#${acc.login})`, 'info');
-      } else {
-        showToast('Memantau akun aktif MT5 saat ini', 'info');
+      if (changed) {
+        auditLogs = auditLogs.slice(0, 50);
+        localStorage.setItem("starri_audit_logs_v12", JSON.stringify(auditLogs));
       }
-
-      fetchDashboardData();
+      renderAuditLog();
     }
 
-    function openAccountModal() {
-      renderSavedAccountsList();
-      document.getElementById('accountModal').classList.remove('hidden');
-      document.getElementById('accountModal').classList.add('flex');
-    }
-
-    function closeAccountModal() {
-      document.getElementById('accountModal').classList.add('hidden');
-      document.getElementById('accountModal').classList.remove('flex');
-    }
-
-    function fillBrokerServer(serverName) {
-      document.getElementById('loginBrokerServer').value = serverName;
-    }
-
-    function togglePassVisibility() {
-      const inp = document.getElementById('loginAccountPass');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-    }
-
-    function renderSavedAccountsList() {
-      const list = document.getElementById('savedAccountsList');
-      if (savedAccounts.length === 0) {
-        list.innerHTML = `<div class="text-xs text-slate-500 text-center py-2">Belum ada akun tersimpan. Isi form di bawah untuk login.</div>`;
+    function renderAuditLog() {
+      document.getElementById("tab-count-history").textContent = auditLogs.length;
+      const tbody = document.getElementById("audit-tbody");
+      if (auditLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center font-sans text-slate-500">Belum ada riwayat aktivitas tercatat di sesi ini.</td></tr>`;
         return;
       }
 
-      list.innerHTML = savedAccounts.map(acc => {
-        const isCurrent = String(selectedLogin) === String(acc.login);
+      tbody.innerHTML = auditLogs.map(item => `
+        <tr class="hover:bg-slate-900/60">
+          <td class="py-2.5 px-3 text-slate-400">${item.time}</td>
+          <td class="py-2.5 px-3">
+            <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${item.badgeClass}">${item.event}</span>
+          </td>
+          <td class="py-2.5 px-3 text-slate-200">${item.ticket}</td>
+          <td class="py-2.5 px-3 font-bold ${item.side.startsWith("BUY") ? "text-emerald-400" : "text-rose-400"}">${item.side}</td>
+          <td class="py-2.5 px-3 text-slate-300">${item.prices}</td>
+          <td class="py-2.5 px-3 text-right font-bold ${item.pnl >= 0 ? "text-emerald-400" : "text-rose-400"}">
+            ${item.pnl >= 0 ? "+" : ""}$${item.pnl.toFixed(2)}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function clearAuditLog() {
+      auditLogs = [];
+      localStorage.removeItem("starri_audit_logs_v12");
+      renderAuditLog();
+    }
+
+    async function fetchBotStatus() {
+      try {
+        const res = await fetch(`${firebaseUrl}/bot_status.json`);
+        const d = await res.json();
+        if (!d) return;
+
+        // Live Heartbeat Liveness Check
+        const hb = Number(d.heartbeat || 0);
+        if (hb !== lastHeartbeat) {
+          lastHeartbeat = hb;
+          staleCounter = 0;
+        } else {
+          staleCounter++;
+        }
+
+        const liveBadge = document.getElementById("badge-live");
+        const liveDot = document.getElementById("live-dot");
+        const liveText = document.getElementById("live-text");
+
+        if (staleCounter <= 3 && d.algo_allowed) {
+          liveBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+          liveDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
+          liveText.textContent = "LIVE MT5";
+        } else if (!d.algo_allowed) {
+          liveBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30";
+          liveDot.className = "w-1.5 h-1.5 rounded-full bg-rose-400";
+          liveText.textContent = "ALGO OFF";
+        } else {
+          liveBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
+          liveDot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+          liveText.textContent = "STANDBY";
+        }
+
+        const digits = Number(d.digits || 2);
+        const bid = Number(d.bid || 0);
+        const ask = Number(d.ask || 0);
+
+        document.getElementById("badge-version").textContent = `v${d.version || "12.00"}`;
+        document.getElementById("badge-schedule").textContent =
+          d.schedule_mode === "SAT_SUN_CRYPTO" ? "SABTU–MINGGU • CRYPTO" : "SENIN–JUMAT • GOLD";
+        document.getElementById("val-symbol").textContent = d.symbol || "-";
+        document.getElementById("chart-symbol-tag").textContent = `M5 • ${d.symbol || "-"}`;
+        document.getElementById("val-price").textContent = `${bid.toFixed(digits)} / ${ask.toFixed(digits)}`;
+        document.getElementById("val-spread").textContent = `${d.spread ?? 0} pts`;
+        document.getElementById("val-hb").textContent = hb;
+
+        const bias = d.gemini_bias || "WAIT";
+        const pill = document.getElementById("regime-pill");
+        pill.textContent = bias;
+        if (bias.includes("BUY")) {
+          pill.className = "px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+        } else if (bias.includes("SELL")) {
+          pill.className = "px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30";
+        } else {
+          pill.className = "px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30";
+        }
+
+        document.getElementById("val-trig-buy").textContent = Number(d.trigger_buy || 0).toFixed(digits);
+        document.getElementById("val-trig-sell").textContent = Number(d.trigger_sell || 0).toFixed(digits);
+        document.getElementById("val-emas").textContent = `${Number(d.ema8 || 0).toFixed(digits)} / ${Number(d.ema21 || 0).toFixed(digits)}`;
+        document.getElementById("val-rsi").textContent = Number(d.rsi || 0).toFixed(1);
+        document.getElementById("val-atr").textContent = Number(d.atr_m5 || 0).toFixed(digits);
+        document.getElementById("val-gemini-time").textContent = d.gemini_updated || "-";
+
+        const bal = Number(d.balance || 0);
+        const eq = Number(d.equity || 0);
+        const fl = eq - bal;
+        const flPct = bal > 0 ? (fl / bal) * 100 : 0;
+
+        document.getElementById("val-balance").textContent = `$${bal.toFixed(2)}`;
+        document.getElementById("val-equity").textContent = `$${eq.toFixed(2)}`;
+        const flEl = document.getElementById("val-floating");
+        flEl.textContent = `${fl >= 0 ? "+" : ""}$${fl.toFixed(2)} (${flPct >= 0 ? "+" : ""}${flPct.toFixed(2)}%)`;
+        flEl.className = `text-xs font-mono mt-1 tabular-nums ${fl >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+
+        document.getElementById("val-winrate").textContent = `${Number(d.win_rate || 0).toFixed(1)}%`;
+        document.getElementById("val-trades").textContent = `${d.total_trades || 0} transaksi selesai`;
+        document.getElementById("val-layers").textContent = `${d.open_positions || 0} / ${d.max_positions || 3}`;
+        document.getElementById("val-lot-badge").textContent = Number(d.active_lot || 0.01).toFixed(2);
+        document.getElementById("val-keys").textContent = `#${Number(d.active_key_index || 0) + 1} / ${Math.max(1, Number(d.total_keys || 1))}`;
+
+        const layers = Array.isArray(d.active_layers) ? d.active_layers : [];
+        updatePipelineTransparency(d);
+        trackAuditEvents(layers, digits);
+        renderActiveLayers(layers, digits, bid, ask);
+        drawCandlesChart(d.candles || [], d, layers);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderActiveLayers(layers, digits, bid, ask) {
+      document.getElementById("tab-count-active").textContent = layers.length;
+      const container = document.getElementById("active-layers-container");
+
+      if (layers.length === 0) {
+        container.innerHTML = `
+          <div class="py-8 text-center text-xs text-slate-500">
+            Belum ada transaksi aktif. Mesin sedang memindai setup pullback M5 berkualitas.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = layers.map(l => {
+        const isBuy = l.type === "BUY";
+        const entry = Number(l.entry);
+        const sl = Number(l.sl);
+        const tp = Number(l.tp);
+        const curPrice = isBuy ? bid : ask;
+        const pnl = Number(l.profit || 0);
+
+        // Check if SL already moved to Break-Even or Trailing Profit
+        const isBeLocked = isBuy ? (sl >= entry) : (sl > 0 && sl <= entry);
+
+        // Calculate progress percentage between Entry and TP (0% to 100%)
+        const totalTargetDist = Math.abs(tp - entry);
+        const currentMove = isBuy ? (curPrice - entry) : (entry - curPrice);
+        const progressPct = totalTargetDist > 0
+          ? Math.max(0, Math.min(100, (currentMove / totalTargetDist) * 100))
+          : 0;
+
         return `
-          <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${isCurrent ? 'bg-cyan-500/10 border-cyan-500/40' : 'bg-slate-900 border-slate-800'}">
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white flex items-center gap-2">
-                <span>${acc.server}</span>
-                ${isCurrent ? '<span class="px-1.5 py-0.2 text-[10px] rounded bg-cyan-500 text-slate-950 font-mono">AKTIF</span>' : ''}
+          <div class="rounded-xl p-4 bg-slate-950/80 border border-slate-800/90 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  LAYER ${l.layer}
+                </span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isBuy ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}">
+                  ${l.type} ${Number(l.lot).toFixed(2)} LOT
+                </span>
+                <span class="text-xs font-mono text-slate-400">#${l.ticket} • ${l.symbol}</span>
+                ${isBeLocked ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">BE / TRAILING LOCKED</span>` : ""}
               </div>
-              <div class="text-[11px] font-mono text-slate-400">No. Akun: <strong class="text-slate-200">#${acc.login}</strong> • ${acc.goldSymbol}/${acc.cryptoSymbol}</div>
+
+              <div class="text-right">
+                <span class="text-base font-mono font-bold tabular-nums ${pnl >= 0 ? "text-emerald-400" : "text-rose-400"}">
+                  ${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}
+                </span>
+                <span class="text-[11px] text-slate-500 block">Dibuka: ${l.open_time || "-"}</span>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${!isCurrent ? `<button onclick="switchAccount('${acc.login}'); closeAccountModal();" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-xs font-semibold transition">Login</button>` : ''}
-              <button onclick="removeSavedAccount('${acc.login}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-xs font-mono">Hapus</button>
+
+            <!-- Price Levels Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800/70">
+                <span class="text-[10px] font-sans text-slate-500 block">Harga Entry</span>
+                <span class="text-slate-100 font-semibold">${entry.toFixed(digits)}</span>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800/70">
+                <span class="text-[10px] font-sans text-slate-500 block">Stop Loss ${isBeLocked ? "(Aman)" : ""}</span>
+                <span class="${isBeLocked ? "text-sky-400" : "text-rose-400"} font-semibold">${sl.toFixed(digits)}</span>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800/70">
+                <span class="text-[10px] font-sans text-slate-500 block">Take Profit (1:${Number(l.rr).toFixed(2)})</span>
+                <span class="text-emerald-400 font-semibold">${tp.toFixed(digits)}</span>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800/70">
+                <span class="text-[10px] font-sans text-slate-500 block">Jarak ke TP</span>
+                <span class="text-amber-300 font-semibold">${progressPct.toFixed(0)}% tercapai</span>
+              </div>
+            </div>
+
+            <!-- Visual Progress Bar to TP -->
+            <div class="space-y-1">
+              <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+                <div class="h-full rounded-full transition-all duration-500 ${pnl >= 0 ? "bg-gradient-to-r from-emerald-500 to-teal-400" : "bg-rose-500/70"}"
+                     style="width: ${progressPct}%"></div>
+              </div>
             </div>
           </div>
         `;
-      }).join('');
+      }).join("");
     }
 
-    async function submitTradingLogin() {
-      const server = document.getElementById('loginBrokerServer').value.trim();
-      const loginNum = document.getElementById('loginAccountNum').value.trim();
-      const password = document.getElementById('loginAccountPass').value;
-      const goldSym = document.getElementById('loginGoldSym').value.trim() || 'XAUUSD';
-      const cryptoSym = document.getElementById('loginCryptoSym').value.trim() || 'BTCUSD';
-
-      if (!server || !loginNum || !password) {
-        showToast('Isi Nama Broker/Server, Nomor Akun, dan Password!', 'error');
-        return;
-      }
-
-      const existingIdx = savedAccounts.findIndex(a => String(a.login) === String(loginNum));
-      const accObj = {
-        server,
-        login: loginNum,
-        password,
-        goldSymbol: goldSym,
-        cryptoSymbol: cryptoSym
-      };
-
-      if (existingIdx >= 0) savedAccounts[existingIdx] = accObj;
-      else savedAccounts.push(accObj);
-
-      selectedLogin = String(loginNum);
-      saveAccountsState();
-      renderAccountDropdown();
-      closeAccountModal();
-
-      document.getElementById('loginAccountPass').value = '';
-
-      const ok = await patchCloudConfig({
-        target_login: Number(loginNum),
-        target_server: server,
-        target_password: password,
-        gold_symbol: goldSym,
-        crypto_symbol: cryptoSym
-      });
-
-      if (ok) {
-        showToast(`Permintaan login #${loginNum} (${server}) dikirim ke MT5!`, 'success');
-      }
-      fetchDashboardData();
-    }
-
-    function removeSavedAccount(loginId) {
-      savedAccounts = savedAccounts.filter(a => String(a.login) !== String(loginId));
-      if (String(selectedLogin) === String(loginId)) selectedLogin = 'AUTO';
-      saveAccountsState();
-      renderAccountDropdown();
-      renderSavedAccountsList();
-      fetchDashboardData();
-    }
-
-    // =========================================================================
-    // 2. PINDAH PAIR & SUFFIX SIMBOL BROKER
-    // =========================================================================
-    function updatePairButtonsUI() {
-      ['AUTO', 'GOLD', 'CRYPTO'].forEach(mode => {
-        const btn = document.getElementById('btnPair' + mode);
-        if (mode === pairMode) {
-          btn.className = 'pair-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-500 text-slate-950 shadow';
-        } else {
-          btn.className = 'pair-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
-        }
-      });
-    }
-
-    async function setPairMode(mode) {
-      pairMode = mode;
-      localStorage.setItem('starri_pair_mode', mode);
-      updatePairButtonsUI();
-
-      const activeAcc = getActiveAccountObj();
-      const goldSym = activeAcc ? activeAcc.goldSymbol : (localStorage.getItem('starri_gold_sym') || 'XAUUSD');
-      const cryptoSym = activeAcc ? activeAcc.cryptoSymbol : (localStorage.getItem('starri_crypto_sym') || 'BTCUSD');
-      const label = mode === 'GOLD' ? goldSym : (mode === 'CRYPTO' ? cryptoSym : 'AUTO (Jadwal)');
-
-      const ok = await patchCloudConfig({
-        pair_mode: mode,
-        gold_symbol: goldSym,
-        crypto_symbol: cryptoSym
-      });
-
-      if (ok) {
-        showToast(`Pair aktif diubah ke: ${label}`, 'success');
-      }
-      if (latestBotData) renderDashboard(latestBotData);
-    }
-
-    function openPairConfigModal() {
-      const activeAcc = getActiveAccountObj();
-      document.getElementById('editGoldSym').value = activeAcc ? activeAcc.goldSymbol : (localStorage.getItem('starri_gold_sym') || 'XAUUSD');
-      document.getElementById('editCryptoSym').value = activeAcc ? activeAcc.cryptoSymbol : (localStorage.getItem('starri_crypto_sym') || 'BTCUSD');
-      document.getElementById('pairModal').classList.remove('hidden');
-      document.getElementById('pairModal').classList.add('flex');
-    }
-
-    function closePairConfigModal() {
-      document.getElementById('pairModal').classList.add('hidden');
-      document.getElementById('pairModal').classList.remove('flex');
-    }
-
-    async function savePairSymbols() {
-      const gold = document.getElementById('editGoldSym').value.trim() || 'XAUUSD';
-      const crypto = document.getElementById('editCryptoSym').value.trim() || 'BTCUSD';
-
-      localStorage.setItem('starri_gold_sym', gold);
-      localStorage.setItem('starri_crypto_sym', crypto);
-
-      const activeAcc = getActiveAccountObj();
-      if (activeAcc) {
-        activeAcc.goldSymbol = gold;
-        activeAcc.cryptoSymbol = crypto;
-        saveAccountsState();
-      }
-
-      renderAccountDropdown();
-      closePairConfigModal();
-
-      const ok = await patchCloudConfig({
-        gold_symbol: gold,
-        crypto_symbol: crypto
-      });
-
-      if (ok) showToast(`Simbol broker diperbarui: ${gold} & ${crypto}`, 'success');
-    }
-
-    // =========================================================================
-    // 3. SINKRONISASI DATA REAL-TIME DENGAN MT5
-    // =========================================================================
-    async function patchCloudConfig(payloadObj) {
-      try {
-        const res = await fetch(`${CLOUD_ENDPOINT}/config.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payloadObj)
-        });
-        return res.ok;
-      } catch (err) {
-        showToast('Gagal mengirim perintah ke MT5', 'error');
-        return false;
-      }
-    }
-
-    function quickSetLot(val) {
-      document.getElementById('inputLotSize').value = val.toFixed(2);
-      updateRemoteLot();
-    }
-
-    async function updateRemoteLot() {
-      const lot = parseFloat(document.getElementById('inputLotSize').value);
-      if (isNaN(lot) || lot < 0.01) {
-        showToast('Lot minimal adalah 0.01', 'error');
-        return;
-      }
-      const ok = await patchCloudConfig({ lot_size: Number(lot.toFixed(2)) });
-      if (ok) showToast(`Base Lot diubah ke ${lot.toFixed(2)}`, 'success');
-    }
-
-    async function toggleRemoteNewsPause() {
-      const nextState = !remoteNewsPauseState;
-      const ok = await patchCloudConfig({ news_pause: nextState });
-      if (ok) {
-        remoteNewsPauseState = nextState;
-        updateNewsPauseButtonUI();
-        showToast(nextState ? 'Jeda Entry DIAKTIFKAN' : 'Jeda Entry DIMATIKAN', nextState ? 'info' : 'success');
-      }
-    }
-
-    function updateNewsPauseButtonUI() {
-      const btn = document.getElementById('btnNewsPause');
-      if (remoteNewsPauseState) {
-        btn.textContent = 'PAUSED (ON)';
-        btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20';
-      } else {
-        btn.textContent = 'OFF';
-        btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition bg-slate-800 text-slate-300 border border-slate-700';
-      }
-    }
-
-    async function addGeminiApiKey() {
-      const newKey = document.getElementById('inputNewApiKey').value.trim();
-      if (newKey.length < 15) {
-        showToast('Format API Key tidak valid!', 'error');
-        return;
-      }
-      try {
-        const res = await fetch(`${CLOUD_ENDPOINT}/config/api_keys.json`);
-        let keys = await res.json();
-        if (!Array.isArray(keys)) {
-          keys = keys && typeof keys === 'object' ? Object.values(keys) : [];
-        }
-        if (!keys.includes(newKey)) keys.push(newKey);
-
-        await fetch(`${CLOUD_ENDPOINT}/config/api_keys.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(keys)
-        });
-
-        document.getElementById('inputNewApiKey').value = '';
-        showToast(`API Key ditambahkan (Total: ${keys.length} Key)`, 'success');
-      } catch (e) {
-        showToast('Gagal menambahkan API Key', 'error');
-      }
-    }
-
-    async function resetApiKeyIndex() {
-      const ok = await patchCloudConfig({ active_key_index: 0 });
-      if (ok) showToast('Rotasi API Key di-reset ke Key #1', 'success');
-    }
-
-    async function fetchDashboardData() {
-      try {
-        const statusPath = (selectedLogin !== 'AUTO')
-          ? `${CLOUD_ENDPOINT}/accounts/${selectedLogin}/bot_status.json`
-          : `${CLOUD_ENDPOINT}/bot_status.json`;
-
-        const [statusRes, configRes] = await Promise.all([
-          fetch(statusPath),
-          fetch(`${CLOUD_ENDPOINT}/config.json`)
-        ]);
-
-        let statusData = await statusRes.json();
-        const configData = await configRes.json();
-
-        // Fallback ke jalur utama jika akun baru saja login
-        if (!statusData && selectedLogin !== 'AUTO') {
-          const fallbackRes = await fetch(`${CLOUD_ENDPOINT}/bot_status.json`);
-          const fallbackData = await fallbackRes.json();
-          if (fallbackData && String(fallbackData.account_login) === String(selectedLogin)) {
-            statusData = fallbackData;
-          }
-        }
-
-        if (configData) {
-          remoteNewsPauseState = Boolean(configData.news_pause);
-          updateNewsPauseButtonUI();
-          if (document.activeElement.id !== 'inputLotSize' && configData.lot_size) {
-            document.getElementById('inputLotSize').value = Number(configData.lot_size).toFixed(2);
-          }
-        }
-
-        if (statusData) {
-          latestBotData = statusData;
-          renderAccountDropdown();
-          renderDashboard(statusData);
-        } else {
-          setConnectionBadge(false, selectedLogin !== 'AUTO' ? `Menunggu MT5 login ke #${selectedLogin}...` : 'Menunggu koneksi EA MT5...');
-        }
-      } catch (err) {
-        setConnectionBadge(false, 'Koneksi terputus, mencoba ulang...');
-      }
-    }
-
-    function setConnectionBadge(isOnline, text) {
-      const dot = document.getElementById('connDot');
-      const txt = document.getElementById('connText');
-      txt.textContent = text;
-      if (isOnline) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
-        txt.className = 'font-mono text-emerald-400';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-        txt.className = 'font-mono text-slate-400';
-      }
-    }
-
-    // =========================================================================
-    // 4. RENDER UI & CHART M5
-    // =========================================================================
-    function renderDashboard(data) {
-      const nowSec = Math.floor(Date.now() / 1000);
-      const ageSec = data.utc_sec ? (nowSec - data.utc_sec) : 999;
-      const isLive = (ageSec >= -15 && ageSec <= 15);
-
-      setConnectionBadge(
-        isLive,
-        isLive ? `LIVE • Sync ${Math.max(0, ageSec)}d lalu` : `MT5 OFFLINE (${Math.floor(ageSec / 60)}m lalu)`
-      );
-
-      const displaySymbol = data.symbol || 'XAUUSD';
-      const isBTC = displaySymbol.toUpperCase().includes('BTC');
-      const digits = data.digits !== undefined ? data.digits : 2;
-
-      document.getElementById('stepBadge').textContent = data.condition_step || 'SCAN_PULLBACK';
-      document.getElementById('waitingDetailText').textContent = data.waiting_detail || 'Menunggu sinyal M5...';
-      document.getElementById('algoStatusText').textContent = data.algo_allowed ? 'AKTIF (HIJAU)' : 'MATI (MERAH)';
-      document.getElementById('algoStatusText').className = data.algo_allowed ? 'text-emerald-400' : 'text-rose-400';
-      document.getElementById('heartbeatText').textContent = `#${data.heartbeat || 0}`;
-
-      const bal = Number(data.balance || 0);
-      const eq = Number(data.equity || 0);
-      const floatPL = eq - bal;
-      document.getElementById('balanceVal').textContent = `$${bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      document.getElementById('equityVal').textContent = `$${eq.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      document.getElementById('activeServerLabel').textContent = data.account_server || 'Broker Server';
-      document.getElementById('activeLoginLabel').textContent = data.account_login ? `#${data.account_login}` : '#--';
-
-      const floatBadge = document.getElementById('floatingBadge');
-      floatBadge.textContent = `${floatPL >= 0 ? '+' : ''}$${floatPL.toFixed(2)}`;
-      floatBadge.className = `px-2 py-0.5 rounded-md text-xs font-mono font-semibold tabular-nums ${
-        floatPL > 0 ? 'bg-emerald-500/15 text-emerald-400' : (floatPL < 0 ? 'bg-rose-500/15 text-rose-400' : 'bg-slate-800 text-slate-300')
-      }`;
-
-      document.getElementById('activeSymbolVal').textContent = displaySymbol;
-      document.getElementById('chartSymbolTitle').textContent = displaySymbol;
-      const schedBadge = document.getElementById('scheduleBadge');
-      if (data.pair_mode && data.pair_mode !== 'AUTO') {
-        schedBadge.textContent = `MANUAL ${data.pair_mode}`;
-        schedBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-      } else if (isBTC || data.schedule_mode === 'SAT_SUN_CRYPTO') {
-        schedBadge.textContent = 'SAT-SUN CRYPTO';
-        schedBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
-      } else {
-        schedBadge.textContent = 'MON-FRI GOLD';
-        schedBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-      }
-
-      document.getElementById('spreadVal').textContent = data.spread ?? 0;
-      document.getElementById('bidVal').textContent = Number(data.bid || 0).toFixed(digits);
-      document.getElementById('askVal').textContent = Number(data.ask || 0).toFixed(digits);
-      document.getElementById('trigBuyVal').textContent = Number(data.trigger_buy || 0).toFixed(digits);
-      document.getElementById('trigSellVal').textContent = Number(data.trigger_sell || 0).toFixed(digits);
-
-      const bias = data.gemini_bias || 'WAIT';
-      const biasEl = document.getElementById('geminiBiasVal');
-      biasEl.textContent = bias;
-      if (bias.includes('BUY')) biasEl.className = 'text-xl font-extrabold font-mono tracking-tight text-emerald-400';
-      else if (bias.includes('SELL')) biasEl.className = 'text-xl font-extrabold font-mono tracking-tight text-rose-400';
-      else if (bias.includes('NEWS') || bias.includes('WEEKEND')) biasEl.className = 'text-xl font-extrabold font-mono tracking-tight text-amber-400';
-      else biasEl.className = 'text-xl font-extrabold font-mono tracking-tight text-slate-400';
-
-      document.getElementById('geminiUpdatedVal').textContent = data.gemini_updated || '-';
-      const keyIdx = (data.active_key_index ?? 0) + 1;
-      const totalKeys = Math.max(1, data.total_keys ?? 1);
-      document.getElementById('apiKeyBadge').textContent = `Key #${keyIdx}/${totalKeys}`;
-      document.getElementById('rrModeLabel').textContent = bias.includes('COUNTER') ? '2.0 / 2.3 / 2.6' : '2.2 / 2.6 / 3.0';
-
-      document.getElementById('winRateVal').textContent = `${Number(data.win_rate || 0).toFixed(1)}%`;
-      document.getElementById('totalTradesVal').textContent = data.total_trades || 0;
-      document.getElementById('activeLotVal').textContent = Number(data.active_lot || 0.01).toFixed(2);
-
-      const openLayers = Number(data.open_positions || 0);
-      const maxLayers = Number(data.max_positions || 3);
-      document.getElementById('layersCountVal').textContent = `${openLayers} / ${maxLayers} Layer`;
-
-      for (let i = 1; i <= 3; i++) {
-        const dot = document.getElementById('layerDot' + i);
-        dot.className = (i <= openLayers)
-          ? 'w-6 h-2.5 rounded-sm bg-emerald-400 shadow-[0_0_8px_#34d399] transition-all'
-          : 'w-6 h-2.5 rounded-sm bg-slate-800 border border-slate-700 transition-all';
-      }
-
-      document.getElementById('indEma8').textContent = Number(data.ema8 || 0).toFixed(digits);
-      document.getElementById('indEma21').textContent = Number(data.ema21 || 0).toFixed(digits);
-      const rsi = Number(data.rsi || 50);
-      document.getElementById('indRsi').textContent = rsi.toFixed(1);
-      const rsiState = document.getElementById('indRsiState');
-      if (rsi > 55) { rsiState.textContent = 'BULLISH'; rsiState.className = 'text-emerald-400'; }
-      else if (rsi < 45) { rsiState.textContent = 'BEARISH'; rsiState.className = 'text-rose-400'; }
-      else { rsiState.textContent = 'FLAT'; rsiState.className = 'text-slate-400'; }
-      document.getElementById('indAtr').textContent = Number(data.atr_m5 || 0).toFixed(digits);
-
-      renderPositionsTable(data.active_layers || [], digits);
-      drawCandlestickChart(data.candles || [], data.active_layers || [], digits);
-    }
-
-    function renderPositionsTable(layers, digits) {
-      const tbody = document.getElementById('positionsTableBody');
-      document.getElementById('tableCountBadge').textContent = layers.length;
-
-      if (!layers.length) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="11" class="py-8 text-center text-slate-500 font-sans">
-              Belum ada layer aktif. Mesin memindai momentum pullback / breakout M5...
-            </td>
-          </tr>`;
-        return;
-      }
-
-      tbody.innerHTML = layers.map(pos => {
-        const isBuy = pos.type === 'BUY';
-        const pl = Number(pos.profit || 0);
-        return `
-          <tr class="hover:bg-slate-900/60 transition">
-            <td class="py-3 px-4 font-bold text-cyan-300">L${pos.layer}</td>
-            <td class="py-3 px-4 text-slate-400">#${pos.ticket}</td>
-            <td class="py-3 px-4 font-bold text-white">${pos.symbol}</td>
-            <td class="py-3 px-4">
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${isBuy ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
-                ${pos.type}
-              </span>
-            </td>
-            <td class="py-3 px-4 text-white">${Number(pos.lot).toFixed(2)}</td>
-            <td class="py-3 px-4 text-slate-200">${Number(pos.entry).toFixed(digits)}</td>
-            <td class="py-3 px-4 text-rose-400">${Number(pos.sl).toFixed(digits)}</td>
-            <td class="py-3 px-4 text-emerald-400">${Number(pos.tp).toFixed(digits)}</td>
-            <td class="py-3 px-4 text-amber-300">1:${Number(pos.rr).toFixed(1)}</td>
-            <td class="py-3 px-4 text-slate-400">${pos.open_time || '-'}</td>
-            <td class="py-3 px-4 text-right font-bold ${pl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
-              ${pl >= 0 ? '+' : ''}$${pl.toFixed(2)}
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function drawCandlestickChart(candles, activeLayers, digits) {
-      const canvas = document.getElementById('priceChart');
-      const rect = canvas.parentElement.getBoundingClientRect();
+    function drawCandlesChart(candles, statusData, layers) {
+      const canvas = document.getElementById("m5Chart");
+      const ctx = canvas.getContext("2d");
+      const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       canvas.width = rect.width * dpr;
       canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-      const W = rect.width;
-      const H = rect.height;
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
 
-      ctx.clearRect(0, 0, W, H);
-
-      if (!candles || candles.length === 0) {
-        ctx.fillStyle = '#64748b';
-        ctx.font = '13px "Plus Jakarta Sans", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Menunggu data candle M5 dari MetaTrader 5...', W / 2, H / 2);
+      if (!Array.isArray(candles) || candles.length < 2) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "12px Inter, sans-serif";
+        ctx.fillText("Menunggu stream data candle M5 dari MT5...", 18, h / 2);
         return;
       }
 
-      const padLeft = 14, padRight = 72, padTop = 18, padBottom = 24;
-      const chartW = W - padLeft - padRight;
-      const chartH = H - padTop - padBottom;
+      const trigBuy = Number(statusData.trigger_buy || 0);
+      const trigSell = Number(statusData.trigger_sell || 0);
 
       let minP = Infinity, maxP = -Infinity;
       candles.forEach(c => {
-        minP = Math.min(minP, c.low, c.ema8 || c.low, c.ema21 || c.low);
-        maxP = Math.max(maxP, c.high, c.ema8 || c.high, c.ema21 || c.high);
+        minP = Math.min(minP, c.low, c.ema8, c.ema21);
+        maxP = Math.max(maxP, c.high, c.ema8, c.ema21);
       });
-      activeLayers.forEach(l => {
-        if (l.entry) { minP = Math.min(minP, l.entry); maxP = Math.max(maxP, l.entry); }
-        if (l.sl) { minP = Math.min(minP, l.sl); maxP = Math.max(maxP, l.sl); }
-        if (l.tp) { minP = Math.min(minP, l.tp); maxP = Math.max(maxP, l.tp); }
+      if (trigBuy > 0) maxP = Math.max(maxP, trigBuy);
+      if (trigSell > 0) minP = Math.min(minP, trigSell);
+
+      layers.forEach(l => {
+        if (l.entry > 0) { minP = Math.min(minP, l.entry); maxP = Math.max(maxP, l.entry); }
+        if (l.sl > 0) { minP = Math.min(minP, l.sl); maxP = Math.max(maxP, l.sl); }
+        if (l.tp > 0) { minP = Math.min(minP, l.tp); maxP = Math.max(maxP, l.tp); }
       });
 
-      const range = (maxP - minP) || 1;
-      minP -= range * 0.08;
-      maxP += range * 0.08;
-      const totalRange = maxP - minP;
-      const priceToY = (p) => padTop + ((maxP - p) / totalRange) * chartH;
+      const pad = (maxP - minP) * 0.12 || 1;
+      minP -= pad;
+      maxP += pad;
 
-      ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+      const rightMargin = 62;
+      const plotW = w - rightMargin;
+      const toY = price => h - ((price - minP) / (maxP - minP)) * h;
+      const stepX = plotW / candles.length;
+      const digits = Number(statusData.digits || 2);
+
+      // Subtle horizontal grid
+      ctx.strokeStyle = "rgba(30, 41, 59, 0.5)";
       ctx.lineWidth = 1;
-      ctx.font = '10px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#64748b';
-      ctx.textAlign = 'left';
-
-      for (let i = 0; i <= 5; i++) {
-        const val = maxP - (totalRange * (i / 5));
-        const y = priceToY(val);
+      for (let g = 1; g <= 4; g++) {
+        const gy = (h / 5) * g;
         ctx.beginPath();
-        ctx.moveTo(padLeft, y);
-        ctx.lineTo(W - padRight, y);
+        ctx.moveTo(0, gy);
+        ctx.lineTo(plotW, gy);
         ctx.stroke();
-        ctx.fillText(val.toFixed(digits), W - padRight + 6, y + 3);
       }
 
-      activeLayers.forEach(l => {
-        drawPriceLine(ctx, priceToY(l.entry), W, padLeft, padRight, '#38bdf8', `L${l.layer} ENTRY`);
-        if (l.sl > 0) drawPriceLine(ctx, priceToY(l.sl), W, padLeft, padRight, '#fb7185', `L${l.layer} SL`);
-        if (l.tp > 0) drawPriceLine(ctx, priceToY(l.tp), W, padLeft, padRight, '#34d399', `L${l.layer} TP`);
-      });
-
-      const stepX = chartW / candles.length;
-      const bodyW = Math.max(3, Math.min(11, stepX * 0.62));
-
-      candles.forEach((c, idx) => {
-        const cx = padLeft + (idx + 0.5) * stepX;
-        const isBull = c.close >= c.open;
-        const color = isBull ? '#10b981' : '#f43f5e';
-
-        if (idx === hoverIndex) {
-          ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
-          ctx.fillRect(cx - stepX / 2, padTop, stepX, chartH);
-        }
-
+      // Draw Trigger Buy & Trigger Sell Dashed Lines
+      const drawHorizontalTag = (price, color, label) => {
+        if (!price || price <= 0) return;
+        const y = toY(price);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
         ctx.strokeStyle = color;
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(cx, priceToY(c.high));
-        ctx.lineTo(cx, priceToY(c.low));
+        ctx.moveTo(0, y);
+        ctx.lineTo(plotW, y);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = color;
+        ctx.font = "600 10px JetBrains Mono, monospace";
+        ctx.fillText(label, 6, Math.max(12, y - 4));
+      };
+
+      drawHorizontalTag(trigBuy, "rgba(16, 185, 129, 0.65)", `TRIG BUY ${trigBuy.toFixed(digits)}`);
+      drawHorizontalTag(trigSell, "rgba(244, 63, 94, 0.65)", `TRIG SELL ${trigSell.toFixed(digits)}`);
+
+      // Draw Active Layer Entry / SL / TP if open
+      layers.forEach(l => {
+        drawHorizontalTag(Number(l.entry), "#fbbf24", `L${l.layer} ENTRY`);
+        drawHorizontalTag(Number(l.tp), "#34d399", `L${l.layer} TP`);
+        drawHorizontalTag(Number(l.sl), "#fb7185", `L${l.layer} SL`);
+      });
+
+      // Draw Candlesticks
+      candles.forEach((c, idx) => {
+        const x = idx * stepX + stepX / 2;
+        const isBull = c.close >= c.open;
+        ctx.strokeStyle = isBull ? "#10b981" : "#f43f5e";
+        ctx.fillStyle = isBull ? "#10b981" : "#f43f5e";
+
+        ctx.beginPath();
+        ctx.moveTo(x, toY(c.high));
+        ctx.lineTo(x, toY(c.low));
         ctx.stroke();
 
-        const yOpen = priceToY(c.open);
-        const yClose = priceToY(c.close);
-        ctx.fillStyle = color;
-        ctx.fillRect(cx - bodyW / 2, Math.min(yOpen, yClose), bodyW, Math.max(1.5, Math.abs(yClose - yOpen)));
+        const top = toY(Math.max(c.open, c.close));
+        const bot = toY(Math.min(c.open, c.close));
+        const bodyH = Math.max(2, bot - top);
+        const bodyW = Math.max(3, stepX * 0.56);
+        ctx.fillRect(x - bodyW / 2, top, bodyW, bodyH);
       });
 
-      drawEmaCurve(ctx, candles, 'ema8', '#22d3ee', padLeft, stepX, priceToY);
-      drawEmaCurve(ctx, candles, 'ema21', '#fbbf24', padLeft, stepX, priceToY);
-    }
-
-    function drawEmaCurve(ctx, candles, field, color, padLeft, stepX, priceToY) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.7;
-      ctx.beginPath();
-      let started = false;
-      candles.forEach((c, idx) => {
-        if (!c[field]) return;
-        const x = padLeft + (idx + 0.5) * stepX;
-        const y = priceToY(c[field]);
-        if (!started) { ctx.moveTo(x, y); started = true; }
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-    }
-
-    function drawPriceLine(ctx, y, W, padLeft, padRight, color, label) {
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.setLineDash([4, 4]);
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padLeft, y);
-      ctx.lineTo(W - padRight, y);
-      ctx.stroke();
-      ctx.fillStyle = color;
-      ctx.font = 'bold 9px "JetBrains Mono", monospace';
-      ctx.fillText(label, padLeft + 4, y - 3);
-      ctx.restore();
-    }
-
-    document.getElementById('priceChart').addEventListener('mousemove', (e) => {
-      if (!latestBotData || !latestBotData.candles || !latestBotData.candles.length) return;
-      const rect = e.target.getBoundingClientRect();
-      const x = e.clientX - rect.left - 14;
-      const chartW = rect.width - 14 - 72;
-      const idx = Math.floor((x / chartW) * latestBotData.candles.length);
-
-      if (idx >= 0 && idx < latestBotData.candles.length) {
-        hoverIndex = idx;
-        const c = latestBotData.candles[idx];
-        const d = latestBotData.digits ?? 2;
-        const dt = new Date(c.time * 1000).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        document.getElementById('hoverOhlc').innerHTML =
-          `<span class="text-slate-300">${dt}</span> • O:<span class="text-white">${c.open.toFixed(d)}</span> H:<span class="text-emerald-400">${c.high.toFixed(d)}</span> L:<span class="text-rose-400">${c.low.toFixed(d)}</span> C:<span class="text-white">${c.close.toFixed(d)}</span>`;
-        drawCandlestickChart(latestBotData.candles, latestBotData.active_layers || [], d);
-      }
-    });
-
-    document.getElementById('priceChart').addEventListener('mouseleave', () => {
-      hoverIndex = -1;
-      document.getElementById('hoverOhlc').textContent = 'Arahkan kursor ke candle untuk detail OHLC';
-      if (latestBotData) drawCandlestickChart(latestBotData.candles || [], latestBotData.active_layers || [], latestBotData.digits ?? 2);
-    });
-
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const colors = {
-        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
-        info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-200'
+      // Draw EMA 9 & EMA 20
+      const drawEma = (key, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.75;
+        ctx.beginPath();
+        candles.forEach((c, idx) => {
+          const x = idx * stepX + stepX / 2;
+          const y = toY(c[key]);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
       };
-      el.className = `px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all ${colors[type] || colors.info}`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
+      drawEma("ema8", "#38bdf8");
+      drawEma("ema21", "#fbbf24");
+
+      // Right Price Scale & Current Bid Tag
+      ctx.fillStyle = "#090d16";
+      ctx.fillRect(plotW, 0, rightMargin, h);
+      ctx.strokeStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.moveTo(plotW, 0);
+      ctx.lineTo(plotW, h);
+      ctx.stroke();
+
+      const bid = Number(statusData.bid || 0);
+      if (bid > 0) {
+        const bidY = Math.max(10, Math.min(h - 10, toY(bid)));
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(plotW + 2, bidY - 9, rightMargin - 4, 18);
+        ctx.fillStyle = "#060911";
+        ctx.font = "700 10px JetBrains Mono, monospace";
+        ctx.fillText(bid.toFixed(digits), plotW + 5, bidY + 3.5);
+      }
     }
 
-    renderAccountDropdown();
-    updatePairButtonsUI();
-    fetchDashboardData();
-    setInterval(fetchDashboardData, 2000);
-    window.addEventListener('resize', () => {
-      if (latestBotData) drawCandlestickChart(latestBotData.candles || [], latestBotData.active_layers || [], latestBotData.digits ?? 2);
-    });
+    function pollAll() {
+      fetchBotStatus();
+      fetchConfig();
+    }
+
+    renderAuditLog();
+    pollAll();
+    setInterval(fetchBotStatus, 2000);
+    setInterval(fetchConfig, 5000);
   </script>
 </body>
 </html>
