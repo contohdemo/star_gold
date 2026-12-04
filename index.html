@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STARRI Quant v12.00 — Transparent Execution Terminal</title>
+  <title>STARRI Quant AI v13.00 • Triple EMA + SnR Live Terminal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -16,1032 +16,1229 @@
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            darkbg: '#090d16',
+            cardbg: '#111827',
+            cardborder: '#1f2937',
           }
         }
       }
     }
   </script>
   <style>
-    body { background-color: #060911; }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    .glass-card {
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(10, 15, 28, 0.94) 100%);
-      border: 1px solid rgba(51, 65, 85, 0.55);
+    body {
+      background-color: #090d16;
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #090d16; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.92) 0%, rgba(13, 19, 32, 0.96) 100%);
+      border: 1px solid rgba(55, 65, 81, 0.55);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f2937;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #374151;
+    }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
+<body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
 
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#060911]/90 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+  <!-- TOP NAVIGATION & LIVE TICKER BAR -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/90 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Version -->
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20">
-          SQ
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7" />
+          </svg>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">STARRI QUANT AI</h1>
-            <span id="badge-version" class="px-2 py-0.5 text-[11px] font-mono font-bold rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              v12.00
-            </span>
-            <span id="badge-live" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-800 text-slate-400 border border-slate-700">
-              <span id="live-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-              <span id="live-text">CONNECTING</span>
-            </span>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">STARRI QUANT AI</h1>
+            <span class="px-2 py-0.5 text-[11px] font-bold mono rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30">v13.00</span>
+            <span id="scheduleBadge" class="hidden sm:inline-flex px-2 py-0.5 text-[11px] font-semibold rounded-md bg-slate-800 text-slate-300 border border-slate-700">MON-FRI GOLD</span>
           </div>
-          <p class="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-2">
-            <span id="badge-schedule" class="text-slate-300 font-medium">-</span>
-            <span>•</span>
-            <span>Heartbeat: <strong id="val-hb" class="font-mono text-slate-300 tabular-nums">0</strong></span>
-          </p>
+          <p class="text-xs text-slate-400">Triple EMA (200/50/20) • AI Bounce Selector • M5 SnR Guard</p>
         </div>
       </div>
 
-      <!-- Right Controls: Live Quote & DB Settings Toggle -->
-      <div class="flex items-center gap-2.5">
-        <div class="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
-          <div>
-            <span class="text-slate-500 text-[10px] uppercase block">Simbol</span>
-            <span id="val-symbol" class="font-bold text-amber-400">-</span>
-          </div>
-          <div class="h-6 w-px bg-slate-800"></div>
-          <div>
-            <span class="text-slate-500 text-[10px] uppercase block">Bid / Ask</span>
-            <span id="val-price" class="font-mono font-semibold text-slate-100 tabular-nums">-</span>
-          </div>
-          <div class="h-6 w-px bg-slate-800"></div>
-          <div>
-            <span class="text-slate-500 text-[10px] uppercase block">Spread</span>
-            <span id="val-spread" class="font-mono font-semibold text-sky-400 tabular-nums">-</span>
+      <!-- Center Live Price Ticker -->
+      <div class="flex items-center gap-3 sm:gap-5 bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-xl">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Active Symbol</div>
+          <div class="flex items-center gap-1.5">
+            <span id="activeSymbol" class="text-sm sm:text-base font-extrabold mono text-amber-400">XAUUSD</span>
+            <span class="text-[10px] px-1.5 py-0.2 bg-slate-800 text-slate-300 rounded mono">M5</span>
           </div>
         </div>
-
-        <button onclick="toggleDbDrawer()" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 transition">
-          Database
-        </button>
+        <div class="h-7 w-px bg-slate-800"></div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">BID</div>
+          <div id="liveBid" class="text-sm sm:text-base font-bold mono text-white">0.00</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">ASK</div>
+          <div id="liveAsk" class="text-sm sm:text-base font-bold mono text-slate-200">0.00</div>
+        </div>
+        <div class="hidden md:block">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Spread</div>
+          <div id="liveSpread" class="text-xs font-semibold mono text-cyan-400">0 pts</div>
+        </div>
       </div>
-    </div>
 
-    <!-- Collapsible Firebase URL Bar -->
-    <div id="db-drawer" class="hidden border-t border-slate-800/80 bg-slate-950/95 px-4 sm:px-6 py-3">
-      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-        <span class="text-xs text-slate-400 shrink-0">Firebase RTDB URL:</span>
-        <input id="input-firebase" type="text"
-          class="flex-1 px-3 py-1.5 text-xs bg-slate-900 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400 font-mono text-slate-200" />
-        <button onclick="saveFirebaseUrl()"
-          class="px-4 py-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg transition">
-          Simpan & Sinkronkan
+      <!-- Right Status Badges & Settings Button -->
+      <div class="flex items-center gap-2">
+        <div id="mt5StatusPill" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold">
+          <span id="mt5StatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="mt5StatusText" class="text-slate-300">Connecting...</span>
+        </div>
+        <div id="algoStatusPill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold mono text-slate-400">
+          ALGO: <span id="algoStatusText" class="text-slate-200">-</span>
+        </div>
+        <button onclick="openSettingsModal()" title="Firebase Settings" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-    <!-- Toast Notification -->
-    <div id="toast" class="hidden px-4 py-3 rounded-xl text-xs font-medium bg-emerald-500/10 border border-emerald-500/30 text-emerald-300"></div>
+    <!-- LIVE ENGINE DIAGNOSTIC BANNER -->
+    <div id="diagnosticBanner" class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-4 border-l-amber-500">
+      <div class="flex items-start sm:items-center gap-3">
+        <span id="conditionStepBadge" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold mono bg-amber-500/15 text-amber-400 border border-amber-500/30">
+          INIT
+        </span>
+        <p id="waitingDetailText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+          Menghubungkan ke STARRI v13.00 Firebase Realtime Database...
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 text-[11px] mono text-slate-400">
+        <span>Heartbeat:</span>
+        <span id="heartbeatVal" class="text-slate-200 font-semibold">#0</span>
+      </div>
+    </div>
 
-    <!-- ===================================================================== -->
-    <!-- SECTION 1: RADAR TRANSPARANSI — SEDANG MENUNGGU APA SEKARANG?         -->
-    <!-- ===================================================================== -->
-    <section class="glass-card rounded-2xl p-5 space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Radar Status Mesin</span>
-            <span id="step-badge" class="px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-slate-800 text-slate-300 border border-slate-700">
-              INIT
-            </span>
-            <span id="regime-pill" class="px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              WAIT
-            </span>
-          </div>
-          <h2 id="val-waiting" class="text-sm sm:text-base font-semibold text-white leading-snug">
-            Menghubungkan ke telemetri STARRI v12.00 di MT5...
-          </h2>
-          <p id="waiting-explanation" class="text-xs text-slate-400">
-            Memuat diagnosa kondisi pasar, filter sesi, dan pemicu entry M5.
-          </p>
+    <!-- TOP KPI METRICS GRID -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <!-- Card 1: Balance & Equity -->
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+          <span>Balance / Equity</span>
+          <span id="floatingPnlBadge" class="mono text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">$0.00</span>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button id="btn-news-pause" onclick="toggleNewsPause()"
-            class="px-4 py-2.5 rounded-xl text-xs font-semibold border transition bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800">
-            News Pause: OFF
-          </button>
+        <div id="accountBalance" class="text-xl sm:text-2xl font-extrabold mono text-white">$0.00</div>
+        <div class="mt-1 text-xs text-slate-400 mono">
+          Equity: <span id="accountEquity" class="text-slate-200 font-semibold">$0.00</span>
         </div>
       </div>
 
-      <!-- 4-Gate Pipeline Stepper -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-800/80">
-        <!-- Gate 1 -->
-        <div id="gate-1" class="rounded-xl p-3.5 bg-slate-950/70 border border-slate-800/90 space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">1. Gerbang Sesi & Guard</span>
-            <span id="gate-1-status" class="text-[11px] font-mono font-bold text-slate-400">-</span>
-          </div>
-          <p id="gate-1-desc" class="text-xs text-slate-300">Mengecek Algo Trading, jam sesi, & berita USD...</p>
+      <!-- Card 2: AI Regime & Bounce Target -->
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+          <span>AI Regime (15m)</span>
+          <span id="aiEmaChoiceBadge" class="mono text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">EMA20</span>
         </div>
-
-        <!-- Gate 2 -->
-        <div id="gate-2" class="rounded-xl p-3.5 bg-slate-950/70 border border-slate-800/90 space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2. AI Regime (15 Menit)</span>
-            <span id="gate-2-status" class="text-[11px] font-mono font-bold text-slate-400">-</span>
-          </div>
-          <p id="gate-2-desc" class="text-xs text-slate-300">Analisa arah H1 + M15 + M5...</p>
-        </div>
-
-        <!-- Gate 3 -->
-        <div id="gate-3" class="rounded-xl p-3.5 bg-slate-950/70 border border-slate-800/90 space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">3. Syarat Pullback M5</span>
-            <span id="gate-3-status" class="text-[11px] font-mono font-bold text-slate-400">-</span>
-          </div>
-          <p id="gate-3-desc" class="text-xs text-slate-300">Menunggu close candle M5...</p>
-        </div>
-
-        <!-- Gate 4 -->
-        <div id="gate-4" class="rounded-xl p-3.5 bg-slate-950/70 border border-slate-800/90 space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">4. Eksekusi & Cashflow</span>
-            <span id="gate-4-status" class="text-[11px] font-mono font-bold text-slate-400">-</span>
-          </div>
-          <p id="gate-4-desc" class="text-xs text-slate-300">BE @ 0.85x SL • Pyramid @ 1.0x SL</p>
+        <div id="aiRegimeText" class="text-xl sm:text-2xl font-extrabold mono text-amber-400">WAIT</div>
+        <div class="mt-1 text-[11px] text-slate-400 mono truncate">
+          Updated: <span id="geminiUpdatedText" class="text-slate-300">-</span>
         </div>
       </div>
 
-      <!-- Live Trigger & Indicator Checklist Bar -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-1">
-        <div class="px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800/80">
-          <span class="text-[10px] uppercase text-slate-500 block">Trigger Close Buy</span>
-          <span id="val-trig-buy" class="text-xs font-mono font-bold text-emerald-400 tabular-nums">-</span>
+      <!-- Card 3: Active Layers & Lot -->
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+          <span>Smart Pyramid Layers</span>
+          <span class="mono text-[11px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/25">BE 0.85R</span>
         </div>
-        <div class="px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800/80">
-          <span class="text-[10px] uppercase text-slate-500 block">Trigger Close Sell</span>
-          <span id="val-trig-sell" class="text-xs font-mono font-bold text-rose-400 tabular-nums">-</span>
+        <div class="flex items-baseline gap-2">
+          <span id="openLayersText" class="text-xl sm:text-2xl font-extrabold mono text-white">0 / 3</span>
+          <span class="text-xs text-slate-400">layers</span>
         </div>
-        <div class="px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800/80">
-          <span class="text-[10px] uppercase text-slate-500 block">EMA 9 / EMA 20 (M5)</span>
-          <span id="val-emas" class="text-xs font-mono font-semibold text-slate-200 tabular-nums">-</span>
+        <div class="mt-1 text-xs text-slate-400 mono">
+          Base Lot: <span id="activeLotText" class="text-emerald-400 font-bold">0.01</span>
         </div>
-        <div class="px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800/80">
-          <span class="text-[10px] uppercase text-slate-500 block">RSI(14) Bar Tutup</span>
-          <span id="val-rsi" class="text-xs font-mono font-bold text-sky-400 tabular-nums">-</span>
+      </div>
+
+      <!-- Card 4: Win Rate & Closed Trades -->
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+          <span>Performance Win Rate</span>
+          <span class="mono text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">M5 CORE</span>
         </div>
-        <div class="px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800/80">
-          <span class="text-[10px] uppercase text-slate-500 block">ATR(14) M5</span>
-          <span id="val-atr" class="text-xs font-mono font-semibold text-amber-300 tabular-nums">-</span>
-        </div>
-        <div class="px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800/80">
-          <span class="text-[10px] uppercase text-slate-500 block">Update AI Terakhir</span>
-          <span id="val-gemini-time" class="text-xs font-mono text-slate-300">-</span>
+        <div id="winRateText" class="text-xl sm:text-2xl font-extrabold mono text-emerald-400">0.0%</div>
+        <div class="mt-1 text-xs text-slate-400 mono">
+          Closed Trades: <span id="totalTradesText" class="text-slate-200 font-semibold">0</span>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- SECTION 2: 5 KARTU METRIK UTAMA                                       -->
-    <!-- ===================================================================== -->
-    <section class="grid grid-cols-2 md:grid-cols-5 gap-3">
-      <div class="glass-card rounded-2xl p-4">
-        <p class="text-xs text-slate-400">Balance Akun</p>
-        <p id="val-balance" class="text-xl font-bold mt-1 font-mono text-white tabular-nums">$0.00</p>
-        <p class="text-[11px] text-slate-500 mt-1">Modal Real-time</p>
-      </div>
+    <!-- MAIN WORKSPACE: CHART WITH SnR LINES (LEFT) + TRIPLE EMA & REMOTE CONTROLS (RIGHT) -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
 
-      <div class="glass-card rounded-2xl p-4">
-        <p class="text-xs text-slate-400">Equity & Floating</p>
-        <p id="val-equity" class="text-xl font-bold mt-1 font-mono text-white tabular-nums">$0.00</p>
-        <p id="val-floating" class="text-xs font-mono mt-1 text-slate-400 tabular-nums">$0.00 (0.00%)</p>
-      </div>
+      <!-- LEFT 8 COLS: INTERACTIVE M5 CHART WITH SnR & TRIPLE EMA -->
+      <div class="xl:col-span-8 space-y-5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <!-- Chart Header & Layer Toggles -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm sm:text-base font-bold text-white">Live M5 Price Action, Triple EMA & Zona SnR</h2>
+                <span id="demoModeBadge" class="hidden px-2 py-0.5 text-[10px] font-bold mono rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">SIMULASI PREVIEW</span>
+              </div>
+              <p class="text-xs text-slate-400">Garis Support & Resistance M5 otomatis + EMA 8, 20, 50, 200 & Layer Aktif</p>
+            </div>
 
-      <div class="glass-card rounded-2xl p-4">
-        <p class="text-xs text-slate-400">Win Rate (v12)</p>
-        <p id="val-winrate" class="text-xl font-bold mt-1 text-emerald-400 font-mono tabular-nums">0.0%</p>
-        <p id="val-trades" class="text-[11px] text-slate-400 mt-1">0 transaksi selesai</p>
-      </div>
-
-      <div class="glass-card rounded-2xl p-4">
-        <p class="text-xs text-slate-400">Kapasitas Layer</p>
-        <p id="val-layers" class="text-xl font-bold mt-1 text-amber-400 font-mono tabular-nums">0 / 3</p>
-        <p class="text-[11px] text-slate-400 mt-1">Base Lot: <span id="val-lot-badge" class="font-mono text-slate-200">0.01</span></p>
-      </div>
-
-      <div class="col-span-2 md:col-span-1 glass-card rounded-2xl p-4">
-        <p class="text-xs text-slate-400">Pool Gemini Key</p>
-        <p id="val-keys" class="text-xl font-bold mt-1 text-sky-400 font-mono tabular-nums">#1 / 1</p>
-        <p class="text-[11px] text-slate-400 mt-1">Auto-Failover Aktif</p>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- SECTION 3: LIVE M5 CHART + PANEL KONTROL                              -->
-    <!-- ===================================================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-      <!-- Live M5 Chart with Trigger & Position Lines -->
-      <div class="lg:col-span-2 glass-card rounded-2xl p-5 flex flex-col justify-between">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-sm font-bold text-white">Struktur Harga M5 & Level Pemicu Live</h2>
-            <p class="text-xs text-slate-400">
-              <span class="text-sky-400 font-medium">━ EMA 9</span> •
-              <span class="text-amber-400 font-medium">━ EMA 20</span> •
-              <span class="text-emerald-400 font-medium">┄ Trigger Buy</span> •
-              <span class="text-rose-400 font-medium">┄ Trigger Sell</span>
-            </p>
-          </div>
-          <span id="chart-symbol-tag" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs font-mono font-semibold text-slate-300">
-            M5 • -
-          </span>
-        </div>
-        <div class="relative w-full h-72 bg-[#070b14] rounded-xl border border-slate-800/90 overflow-hidden">
-          <canvas id="m5Chart" class="w-full h-full block"></canvas>
-        </div>
-      </div>
-
-      <!-- Control Panel -->
-      <div class="glass-card rounded-2xl p-5 space-y-5 flex flex-col justify-between">
-        <div class="space-y-4">
-          <div>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Pengaturan Lot Layer 1</h2>
-            <div class="flex gap-2">
-              <input id="input-lot" type="number" step="0.01" min="0.01" max="0.50" value="0.01"
-                class="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-700 rounded-xl focus:outline-none focus:border-amber-400 font-mono text-white" />
-              <button onclick="updateLotSize()"
-                class="px-4 py-2 text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl transition shrink-0">
-                Terapkan
+            <!-- Interactive Overlay Toggles -->
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+              <button id="btnToggleSnR" onclick="toggleLayer('snr')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">
+                ● Garis SnR
+              </button>
+              <button id="btnToggleFastEma" onclick="toggleLayer('fastEma')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 transition">
+                ● EMA 8 / 20
+              </button>
+              <button id="btnToggleSlowEma" onclick="toggleLayer('slowEma')" class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 transition">
+                ● EMA 50 / 200
+              </button>
+              <button id="btnToggleOrders" onclick="toggleLayer('orders')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 transition">
+                ● Trigger & Order
               </button>
             </div>
-            <!-- Quick Lot Presets -->
-            <div class="grid grid-cols-4 gap-1.5 mt-2">
-              <button onclick="setQuickLot(0.01)" class="py-1 text-[11px] font-mono rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">0.01</button>
-              <button onclick="setQuickLot(0.02)" class="py-1 text-[11px] font-mono rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">0.02</button>
-              <button onclick="setQuickLot(0.05)" class="py-1 text-[11px] font-mono rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">0.05</button>
-              <button onclick="setQuickLot(0.10)" class="py-1 text-[11px] font-mono rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">0.10</button>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">
-              Mode Trend: L1 <strong class="text-slate-200">1.0x</strong>, L2 <strong class="text-slate-200">0.7x</strong>, L3 <strong class="text-slate-200">0.5x</strong>. Mode Counter: terkunci <strong class="text-slate-200">1 Layer</strong>.
-            </p>
           </div>
 
-          <div class="pt-4 border-t border-slate-800/80">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Manajemen Gemini API Key</h2>
+          <!-- Legend Strip -->
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] mono text-slate-300 bg-slate-900/80 border border-slate-800/80 rounded-xl px-3 py-2 mb-3">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-500 inline-block"></span> Resistance: <strong id="legendRes" class="text-rose-400">0.00</strong></span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span> Support: <strong id="legendSup" class="text-emerald-400">0.00</strong></span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-sky-400 inline-block"></span> EMA8: <strong id="legendEma8" class="text-sky-300">0.00</strong></span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-400 inline-block"></span> EMA20: <strong id="legendEma20" class="text-amber-300">0.00</strong></span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-purple-400 inline-block"></span> EMA50: <strong id="legendEma50" class="text-purple-300">0.00</strong></span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-slate-200 inline-block"></span> EMA200: <strong id="legendEma200" class="text-white">0.00</strong></span>
+          </div>
+
+          <!-- Chart Canvas Container -->
+          <div class="relative w-full h-[380px] sm:h-[430px] rounded-xl overflow-hidden bg-[#070b14] border border-slate-800">
+            <canvas id="priceChartCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+            <!-- Floating Hover OHLC Tooltip -->
+            <div id="chartTooltip" class="hidden pointer-events-none absolute top-3 left-3 bg-slate-950/90 border border-slate-700/80 rounded-lg px-3 py-2 text-[11px] mono text-slate-200 shadow-xl">
+            </div>
+          </div>
+
+          <!-- SnR Distance & Guard Footer -->
+          <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs mono">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400">Jarak ke Resistance</div>
+              <div id="distToResText" class="font-bold text-rose-400 mt-0.5">-</div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400">Jarak ke Support</div>
+              <div id="distToSupText" class="font-bold text-emerald-400 mt-0.5">-</div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400">M5 RSI (14)</div>
+              <div id="rsiValueText" class="font-bold text-cyan-400 mt-0.5">50.0</div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400">M5 ATR (14)</div>
+              <div id="atrValueText" class="font-bold text-amber-400 mt-0.5">0.00</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVE LAYERS TABLE -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">Posisi Layer Aktif (Smart Pyramid M5)</h3>
+              <p class="text-xs text-slate-400">Otomatis Break-Even @ 0.85x SL & Pyramid layer berikutnya @ 1.0x SL</p>
+            </div>
+            <span id="totalFloatingHeader" class="mono text-sm font-bold px-3 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-200">
+              PnL: $0.00
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 mono">
+                  <th class="py-2.5 px-3">Layer</th>
+                  <th class="py-2.5 px-3">Ticket</th>
+                  <th class="py-2.5 px-3">Arah</th>
+                  <th class="py-2.5 px-3">Lot</th>
+                  <th class="py-2.5 px-3">Entry</th>
+                  <th class="py-2.5 px-3">SL</th>
+                  <th class="py-2.5 px-3">TP</th>
+                  <th class="py-2.5 px-3">RR</th>
+                  <th class="py-2.5 px-3 text-right">Profit</th>
+                </tr>
+              </thead>
+              <tbody id="activeLayersBody" class="divide-y divide-slate-800/60 text-xs mono">
+                <tr>
+                  <td colspan="9" class="py-6 text-center text-slate-500">Belum ada posisi layer terbuka saat ini.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT 4 COLS: TRIPLE EMA ALIGNMENT + REMOTE CONTROL PANEL -->
+      <div class="xl:col-span-4 space-y-5">
+
+        <!-- Triple EMA & SnR Guard Structure Card -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm sm:text-base font-bold text-white">Struktur Triple EMA & SnR Guard</h3>
+            <span id="tripleEmaStatusBadge" class="px-2 py-0.5 text-[11px] font-bold mono rounded bg-slate-800 text-slate-300">CHECKING</span>
+          </div>
+
+          <div class="space-y-2.5 text-xs mono">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="text-slate-400">M5 Resistance (SnR)</span>
+              <span id="panelResVal" class="font-bold text-rose-400">0.00</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="text-slate-400">AI Trigger Sell</span>
+              <span id="panelTrigSell" class="font-semibold text-rose-300">0.00</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-amber-500/20">
+              <span class="text-amber-300 font-semibold">EMA 20 (Fast Trend)</span>
+              <span id="panelEma20" class="font-bold text-amber-400">0.00</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-purple-500/20">
+              <span class="text-purple-300 font-semibold">EMA 50 (Medium Pullback)</span>
+              <span id="panelEma50" class="font-bold text-purple-400">0.00</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-700">
+              <span class="text-slate-200 font-semibold">EMA 200 (Major Trend)</span>
+              <span id="panelEma200" class="font-bold text-white">0.00</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="text-slate-400">AI Trigger Buy</span>
+              <span id="panelTrigBuy" class="font-semibold text-emerald-300">0.00</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="text-slate-400">M5 Support (SnR)</span>
+              <span id="panelSupVal" class="font-bold text-emerald-400">0.00</span>
+            </div>
+          </div>
+
+          <div class="mt-3 p-3 rounded-xl bg-slate-950/80 border border-slate-800/80 text-[11px] text-slate-400 leading-relaxed">
+            <strong class="text-slate-200">Aturan v13.00:</strong> Entry hanya di zona Support/Resistance yang sejajar dengan sentuhan <span id="inlineAiEmaText" class="text-amber-400 font-semibold">EMA20</span> & susunan EMA 200/50/20. Jika SnR jebol, setup otomatis <span class="text-rose-400 font-semibold">INVALID</span> hingga tren berbalik.
+          </div>
+        </div>
+
+        <!-- Remote Control Panel (Firebase /config) -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-bold text-white">Remote Control EA (Firebase)</h3>
+            <span id="configSyncBadge" class="text-[11px] mono text-emerald-400">● Synced</span>
+          </div>
+
+          <!-- Lot Size Control -->
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-300">Base Lot Layer 1</label>
+              <span id="currentRemoteLotBadge" class="text-xs mono text-amber-400 font-bold">0.01 Lot</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button onclick="setQuickLot(0.01)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs mono font-semibold text-slate-200 transition">0.01</button>
+              <button onclick="setQuickLot(0.02)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs mono font-semibold text-slate-200 transition">0.02</button>
+              <button onclick="setQuickLot(0.05)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs mono font-semibold text-slate-200 transition">0.05</button>
+              <button onclick="setQuickLot(0.10)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs mono font-semibold text-slate-200 transition">0.10</button>
+            </div>
             <div class="flex gap-2">
-              <input id="input-apikey" type="password" placeholder="Tempel AIzaSy..."
-                class="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-700 rounded-xl focus:outline-none focus:border-amber-400 font-mono text-white" />
-              <button onclick="addApiKey()"
-                class="px-3.5 py-2 text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 rounded-xl transition shrink-0">
+              <input id="lotInput" type="number" step="0.01" min="0.01" max="5.00" value="0.01"
+                class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs mono text-white focus:outline-none focus:border-amber-500" />
+              <button onclick="saveLotToFirebase()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shrink-0">
+                Simpan Lot
+              </button>
+            </div>
+          </div>
+
+          <!-- News Guard Manual Pause -->
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-slate-200">Manual News Pause</div>
+              <div class="text-[11px] text-slate-400">Tahan entry baru dari Web STARRI</div>
+            </div>
+            <button id="newsPauseBtn" onclick="toggleNewsPause()" class="px-3 py-1.5 rounded-lg text-xs font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">
+              RUNNING
+            </button>
+          </div>
+
+          <!-- Gemini API Key Pool Rotation -->
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-200">Gemini API Key Pool</span>
+              <span id="keyPoolCounter" class="text-[11px] mono text-cyan-400 font-semibold">Key #1 / 0</span>
+            </div>
+            <div class="flex gap-2">
+              <input id="newApiKeyInput" type="password" placeholder="AIzaSy... (Tambah Gemini Key)"
+                class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs mono text-white focus:outline-none focus:border-cyan-500" />
+              <button onclick="addApiKeyToPool()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition shrink-0">
                 + Key
               </button>
             </div>
-            <div id="key-list" class="mt-2.5 space-y-1.5 max-h-28 overflow-y-auto pr-1">
-              <p class="text-[11px] text-slate-500">Memuat daftar key dari Firebase...</p>
+            <div id="apiKeysList" class="space-y-1.5 max-h-36 overflow-y-auto pt-1">
+              <div class="text-[11px] text-slate-500 mono">Memuat daftar API key...</div>
             </div>
           </div>
         </div>
-
-        <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span>Target RR Cashflow:</span>
-          <span class="font-mono text-slate-200">Trend 1:1.35 • Bounce 1:1.15</span>
-        </div>
       </div>
+
     </section>
-
-    <!-- ===================================================================== -->
-    <!-- SECTION 4: TRANSPARANSI TRANSAKSI (ACTIVE LAYERS + AUDIT LOG)         -->
-    <!-- ===================================================================== -->
-    <section class="glass-card rounded-2xl p-5 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
-        <div class="flex items-center gap-2">
-          <button id="tab-btn-active" onclick="switchTxTab('active')"
-            class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition">
-            Transaksi Aktif (<span id="tab-count-active">0</span>)
-          </button>
-          <button id="tab-btn-history" onclick="switchTxTab('history')"
-            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition">
-            Log Audit Sesi (<span id="tab-count-history">0</span>)
-          </button>
-        </div>
-
-        <div class="flex items-center gap-2 text-[11px] text-slate-400">
-          <span>Auto-BE aktif di <strong class="text-emerald-400">0.85× SL</strong> • Trailing di <strong class="text-sky-400">1.15× SL</strong></span>
-        </div>
-      </div>
-
-      <!-- Tab 1: Active Layers Transparent Cards + Table -->
-      <div id="panel-tx-active" class="space-y-3">
-        <div id="active-layers-container" class="space-y-3">
-          <div class="py-8 text-center text-xs text-slate-500">
-            Belum ada transaksi aktif. Mesin sedang memindai setup pullback M5 berkualitas.
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 2: Session Audit Trail (Auto-tracked opens, BE locks, and closes) -->
-      <div id="panel-tx-history" class="hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <p class="text-xs text-slate-400">Catatan otomatis setiap pembukaan layer, penguncian Break-Even, dan penutupan posisi selama dashboard aktif.</p>
-          <button onclick="clearAuditLog()" class="px-2.5 py-1 text-[11px] rounded-lg bg-slate-900 hover:bg-rose-950/50 text-slate-400 hover:text-rose-300 border border-slate-800 transition">
-            Hapus Log
-          </button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead>
-              <tr class="border-b border-slate-800 text-slate-400">
-                <th class="py-2 px-3">Waktu</th>
-                <th class="py-2 px-3">Event</th>
-                <th class="py-2 px-3">Ticket / Layer</th>
-                <th class="py-2 px-3">Arah & Lot</th>
-                <th class="py-2 px-3">Harga Entry → SL / TP</th>
-                <th class="py-2 px-3 text-right">Estimasi P/L</th>
-              </tr>
-            </thead>
-            <tbody id="audit-tbody" class="divide-y divide-slate-800/60 font-mono text-[11px]">
-              <tr><td colspan="6" class="py-6 text-center font-sans text-slate-500">Belum ada riwayat aktivitas tercatat di sesi ini.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
   </main>
 
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Pengaturan Koneksi Firebase</h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div class="space-y-2">
+        <label class="text-xs font-semibold text-slate-300">Firebase Realtime Database URL</label>
+        <input id="firebaseUrlInput" type="text"
+          class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs mono text-white focus:outline-none focus:border-amber-500" />
+        <p class="text-[11px] text-slate-400">Harus sama persis dengan parameter <code class="text-amber-400">InpFirebaseURL</code> di EA MT5 v13.00.</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="resetFirebaseUrl()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Reset Default</button>
+        <button onclick="saveFirebaseUrl()" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Simpan & Hubungkan</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const DEFAULT_DB = "https://gold-2904d-default-rtdb.asia-southeast1.firebasedatabase.app";
-    let firebaseUrl = localStorage.getItem("starri_v12_db") || DEFAULT_DB;
-    document.getElementById("input-firebase").value = firebaseUrl;
+    const DEFAULT_FIREBASE_URL = "https://gold-2904d-default-rtdb.asia-southeast1.firebasedatabase.app";
+    let firebaseUrl = localStorage.getItem("starri_v13_firebase_url") || DEFAULT_FIREBASE_URL;
 
-    let remoteNewsPause = false;
-    let lotInitialized = false;
-    let cachedKeys = [];
-    let lastHeartbeat = -1;
-    let staleCounter = 0;
+    let latestBotStatus = null;
+    let latestConfig = {
+      lot_size: 0.01,
+      news_pause: false,
+      api_keys: [],
+      active_key_index: 0
+    };
 
-    // Local Audit Trail State
-    let previousTicketsMap = JSON.parse(localStorage.getItem("starri_prev_tickets_v12") || "{}");
-    let auditLogs = JSON.parse(localStorage.getItem("starri_audit_logs_v12") || "[]");
+    const chartLayers = {
+      snr: true,
+      fastEma: true,
+      slowEma: true,
+      orders: true
+    };
 
-    function toggleDbDrawer() {
-      document.getElementById("db-drawer").classList.toggle("hidden");
+    let hoverMouse = null;
+    let isUsingDemoCandles = false;
+
+    function cleanBaseUrl(url) {
+      return (url || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, "");
     }
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 3200);
+    function openSettingsModal() {
+      document.getElementById("firebaseUrlInput").value = firebaseUrl;
+      document.getElementById("settingsModal").classList.remove("hidden");
     }
 
-    function switchTxTab(tab) {
-      const activeBtn = document.getElementById("tab-btn-active");
-      const histBtn = document.getElementById("tab-btn-history");
-      const activePanel = document.getElementById("panel-tx-active");
-      const histPanel = document.getElementById("panel-tx-history");
-
-      if (tab === "active") {
-        activeBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition";
-        histBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition";
-        activePanel.classList.remove("hidden");
-        histPanel.classList.add("hidden");
-      } else {
-        histBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition";
-        activeBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition";
-        histPanel.classList.remove("hidden");
-        activePanel.classList.add("hidden");
-      }
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.add("hidden");
     }
 
     function saveFirebaseUrl() {
-      const val = document.getElementById("input-firebase").value.trim().replace(/\/+$/, "");
-      if (!val.startsWith("http")) return alert("URL Firebase harus diawali https://");
-      firebaseUrl = val;
-      localStorage.setItem("starri_v12_db", firebaseUrl);
-      lotInitialized = false;
-      document.getElementById("db-drawer").classList.add("hidden");
-      showToast("URL Firebase diperbarui. Menyinkronkan STARRI v12.00...");
-      pollAll();
-    }
-
-    function setQuickLot(val) {
-      document.getElementById("input-lot").value = val.toFixed(2);
-      updateLotSize();
-    }
-
-    async function updateLotSize() {
-      const lot = parseFloat(document.getElementById("input-lot").value);
-      if (isNaN(lot) || lot < 0.01) return alert("Minimal lot adalah 0.01");
-      await fetch(`${firebaseUrl}/config.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lot_size: Number(lot.toFixed(2)) })
-      });
-      showToast(`Base Lot diubah ke ${lot.toFixed(2)} — Tersinkron otomatis ke MT5.`);
-    }
-
-    async function toggleNewsPause() {
-      const nextState = !remoteNewsPause;
-      await fetch(`${firebaseUrl}/config.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ news_pause: nextState })
-      });
-      remoteNewsPause = nextState;
-      renderNewsButton();
-      showToast(nextState ? "Remote News Pause DIAKTIFKAN." : "Remote News Pause DIMATIKAN.");
-    }
-
-    function renderNewsButton() {
-      const btn = document.getElementById("btn-news-pause");
-      if (remoteNewsPause) {
-        btn.textContent = "News Pause: ON (AKTIF)";
-        btn.className = "px-4 py-2.5 rounded-xl text-xs font-bold border transition bg-rose-500/20 border-rose-500/40 text-rose-300 hover:bg-rose-500/30";
-      } else {
-        btn.textContent = "News Pause: OFF";
-        btn.className = "px-4 py-2.5 rounded-xl text-xs font-semibold border transition bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800";
+      const val = cleanBaseUrl(document.getElementById("firebaseUrlInput").value);
+      if (val) {
+        firebaseUrl = val;
+        localStorage.setItem("starri_v13_firebase_url", firebaseUrl);
+        closeSettingsModal();
+        pollFirebaseData();
       }
     }
 
-    async function addApiKey() {
-      const keyInput = document.getElementById("input-apikey");
-      const newKey = keyInput.value.trim();
-      if (newKey.length < 15) return alert("Masukkan Gemini API Key yang valid.");
-      if (!cachedKeys.includes(newKey)) {
-        cachedKeys.push(newKey);
-        await fetch(`${firebaseUrl}/config/api_keys.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(cachedKeys)
-        });
-        showToast(`API Key ditambahkan! Total pool: ${cachedKeys.length} key.`);
-      } else {
-        showToast("API Key tersebut sudah ada di dalam pool.");
-      }
-      keyInput.value = "";
-      fetchConfig();
+    function resetFirebaseUrl() {
+      firebaseUrl = DEFAULT_FIREBASE_URL;
+      localStorage.setItem("starri_v13_firebase_url", firebaseUrl);
+      document.getElementById("firebaseUrlInput").value = firebaseUrl;
     }
 
-    async function removeApiKey(index) {
-      if (!confirm(`Hapus API Key #${index + 1} dari pool?`)) return;
-      cachedKeys.splice(index, 1);
-      await fetch(`${firebaseUrl}/config/api_keys.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(cachedKeys)
-      });
-      showToast(`API Key #${index + 1} dihapus.`);
-      fetchConfig();
-    }
-
-    async function fetchConfig() {
-      try {
-        const res = await fetch(`${firebaseUrl}/config.json`);
-        const cfg = await res.json();
-        if (!cfg) return;
-
-        remoteNewsPause = Boolean(cfg.news_pause);
-        renderNewsButton();
-
-        if (!lotInitialized && cfg.lot_size) {
-          document.getElementById("input-lot").value = Number(cfg.lot_size).toFixed(2);
-          lotInitialized = true;
-        }
-
-        let keys = [];
-        if (Array.isArray(cfg.api_keys)) {
-          keys = cfg.api_keys.filter(Boolean);
-        } else if (cfg.api_keys && typeof cfg.api_keys === "object") {
-          keys = Object.values(cfg.api_keys).filter(Boolean);
-        }
-        if (cfg.api_key && !keys.includes(cfg.api_key)) keys.unshift(cfg.api_key);
-        cachedKeys = keys;
-
-        const keyListEl = document.getElementById("key-list");
-        if (cachedKeys.length === 0) {
-          keyListEl.innerHTML = `<p class="text-[11px] text-slate-500">Belum ada API Key tersimpan di Firebase.</p>`;
-        } else {
-          keyListEl.innerHTML = cachedKeys.map((k, idx) => {
-            const masked = `${k.slice(0, 8)}••••${k.slice(-4)}`;
-            return `
-              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800/90 text-[11px] font-mono">
-                <span class="text-slate-300"><strong class="text-sky-400">#${idx + 1}</strong> ${masked}</span>
-                <button onclick="removeApiKey(${idx})" class="text-slate-500 hover:text-rose-400 transition">Hapus</button>
-              </div>
-            `;
-          }).join("");
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    function updatePipelineTransparency(d) {
-      const step = d.condition_step || "INIT";
-      const bias = d.gemini_bias || "WAIT";
-      const digits = Number(d.digits || 2);
-      const rsi = Number(d.rsi || 50);
-      const ema9 = Number(d.ema8 || 0);
-      const ema20 = Number(d.ema21 || 0);
-      const trigBuy = Number(d.trigger_buy || 0);
-      const trigSell = Number(d.trigger_sell || 0);
-      const layers = Number(d.open_positions || 0);
-      const maxLayers = Number(d.max_positions || 3);
-
-      document.getElementById("step-badge").textContent = step;
-      document.getElementById("val-waiting").textContent = d.waiting_detail || "-";
-
-      // Penjelasan human-readable mengapa bot sedang menunggu
-      const explanations = {
-        "ALGO_OFF": "Eksekusi ditahan karena tombol Algo Trading di terminal MT5 dalam keadaan nonaktif.",
-        "MARKET_BREAK": "Sesi perdagangan simbol sedang tutup/jeda di server broker. Bot menunggu likuiditas dibuka.",
-        "SESSION_FILTER": "Bot sengaja menahan entry di luar jam sesi aktif XAUUSD untuk menghindari jebakan sideways.",
-        "WEEKEND_GUARD": "Pengaman akhir pekan aktif: menutup dan menahan entry XAUUSD menjelang penutupan pasar Jumat.",
-        "NEWS_GUARD": "Filter berita berdampak tinggi aktif: menahan posisi baru untuk menghindari pelebaran spread ekstrem.",
-        "AI_WAIT": "AI & Multi-Timeframe mendeteksi pasar sedang sideways/ambigu (RSI netral atau jarak EMA terlalu sempit).",
-        "SCAN_PULLBACK": `Regime ${bias} aktif! Bot menunggu candle M5 baru ditutup setelah menyentuh EMA 9 (${ema9.toFixed(digits)}) dan menembus level trigger.`,
-        "PYRAMID_ACTIVE": `Posisi berjalan (${layers}/${maxLayers} layer). Mengawal Break-Even otomatis di 0.85× SL dan mencari peluang pyramid jika profit ≥ 1.0× SL.`
+    function toggleLayer(layerKey) {
+      chartLayers[layerKey] = !chartLayers[layerKey];
+      const mapBtn = {
+        snr: { id: "btnToggleSnR", active: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" },
+        fastEma: { id: "btnToggleFastEma", active: "bg-amber-500/20 text-amber-300 border-amber-500/40" },
+        slowEma: { id: "btnToggleSlowEma", active: "bg-purple-500/20 text-purple-300 border-purple-500/40" },
+        orders: { id: "btnToggleOrders", active: "bg-sky-500/20 text-sky-300 border-sky-500/40" }
       };
-      document.getElementById("waiting-explanation").textContent = explanations[step] || "Memantau struktur M5 secara real-time.";
-
-      // Gate 1: Session & Guard
-      const g1Blocked = ["ALGO_OFF", "MARKET_BREAK", "SESSION_FILTER", "WEEKEND_GUARD", "NEWS_GUARD"].includes(step);
-      setGateCard("gate-1", !g1Blocked, g1Blocked ? "TERTAHAN" : "LOLOS",
-        g1Blocked ? `Tertahan di ${step}` : `Sesi ${d.symbol} aktif & bebas blokir news.`);
-
-      // Gate 2: AI Regime
-      const g2Pass = !g1Blocked && bias !== "WAIT" && bias !== "SESSION_OFF" && bias !== "NEWS_PAUSE" && bias !== "WEEKEND_CLOSE";
-      setGateCard("gate-2", g2Pass, g2Pass ? bias : "WAIT",
-        g2Pass ? `Arah terkonfirmasi (Key #${Number(d.active_key_index || 0) + 1})` : "Menunggu tren H1+M15+M5 keluar dari zona sideways.");
-
-      // Gate 3: Pullback M5 Trigger
-      let g3Desc = "Menunggu arah AI Regime aktif terlebih dahulu.";
-      if (g2Pass) {
-        if (bias.includes("BUY")) {
-          const rsiOk = rsi >= 52 && rsi <= 70;
-          g3Desc = `Cari Close > ${trigBuy.toFixed(digits)} • RSI ${rsi.toFixed(1)} (${rsiOk ? "OK 52-70" : "Butuh 52-70"})`;
-        } else {
-          const rsiOk = rsi <= 48 && rsi >= 30;
-          g3Desc = `Cari Close < ${trigSell.toFixed(digits)} • RSI ${rsi.toFixed(1)} (${rsiOk ? "OK 30-48" : "Butuh 30-48"})`;
-        }
-      }
-      setGateCard("gate-3", layers > 0, layers > 0 ? "TERPENUHI" : (g2Pass ? "MEMINDAI" : "MENUNGGU"), g3Desc);
-
-      // Gate 4: Execution & Cashflow
-      setGateCard("gate-4", layers > 0, `${layers}/${maxLayers} LAYER`,
-        layers > 0 ? "Mengawal Auto-BE (0.85× SL) & Trailing (1.15× SL)" : "Siap eksekusi otomatis saat candle M5 tutup.");
-    }
-
-    function setGateCard(id, isGreen, statusText, descText) {
-      const card = document.getElementById(id);
-      const statusEl = document.getElementById(`${id}-status`);
-      const descEl = document.getElementById(`${id}-desc`);
-
-      statusEl.textContent = statusText;
-      descEl.textContent = descText;
-
-      if (isGreen) {
-        card.className = "rounded-xl p-3.5 bg-emerald-950/20 border border-emerald-500/30 space-y-1";
-        statusEl.className = "text-[11px] font-mono font-bold text-emerald-400";
+      const el = document.getElementById(mapBtn[layerKey].id);
+      if (chartLayers[layerKey]) {
+        el.className = `px-2.5 py-1 rounded-lg border transition ${mapBtn[layerKey].active}`;
       } else {
-        card.className = "rounded-xl p-3.5 bg-slate-950/70 border border-slate-800/90 space-y-1";
-        statusEl.className = "text-[11px] font-mono font-bold text-amber-400";
+        el.className = "px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-900 text-slate-500 transition";
       }
+      renderChart();
     }
 
-    function trackAuditEvents(currentLayers, digits) {
-      const currentMap = {};
-      const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      let changed = false;
+    // Generate realistic fallback preview candles ONLY if Firebase has no live candles yet
+    function buildDemoFallbackStatus() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const base = 2648.50;
+      const candles = [];
+      let p = base - 4.0;
+      let e8 = p, e21 = p - 0.8;
+      for (let i = 39; i >= 0; i--) {
+        const t = nowSec - i * 300;
+        const wave = Math.sin(i * 0.32) * 1.4 + (39 - i) * 0.11;
+        const open = p;
+        const close = base - 3.8 + wave;
+        const high = Math.max(open, close) + 0.65;
+        const low = Math.min(open, close) - 0.65;
+        e8 = e8 * 0.78 + close * 0.22;
+        e21 = e21 * 0.90 + close * 0.10;
+        candles.push({
+          time: t,
+          open: +open.toFixed(2),
+          high: +high.toFixed(2),
+          low: +low.toFixed(2),
+          close: +close.toFixed(2),
+          ema8: +e8.toFixed(2),
+          ema21: +e21.toFixed(2)
+        });
+        p = close;
+      }
+      const last = candles[candles.length - 1];
+      return {
+        heartbeat: 0,
+        utc_sec: 0,
+        symbol: "XAUUSD",
+        schedule_mode: "MON_FRI_GOLD",
+        timeframe: "M5",
+        version: "13.00",
+        digits: 2,
+        algo_allowed: true,
+        bid: last.close,
+        ask: +(last.close + 0.18).toFixed(2),
+        spread: 18,
+        balance: 1000.00,
+        equity: 1000.00,
+        open_positions: 0,
+        max_positions: 3,
+        win_rate: 0.0,
+        total_trades: 0,
+        active_lot: 0.01,
+        active_key_index: 0,
+        total_keys: 0,
+        gemini_bias: "BUY_ONLY",
+        ai_ema_choice: "EMA20",
+        gemini_updated: "Menunggu MT5",
+        waiting_detail: "Mode Preview Chart SnR • Jalankan EA STARRI v13.00 di MT5 untuk menyambungkan data live.",
+        condition_step: "SCAN_PULLBACK",
+        ema8: last.ema8,
+        ema21: last.ema21,
+        ema50: +(last.ema21 - 1.35).toFixed(2),
+        ema200: +(last.ema21 - 3.60).toFixed(2),
+        snr_support: +(last.ema21 - 0.55).toFixed(2),
+        snr_resistance: +(last.close + 2.45).toFixed(2),
+        rsi: 56.4,
+        atr_m5: 1.85,
+        trigger_buy: +(last.ema21 - 0.20).toFixed(2),
+        trigger_sell: +(last.close + 2.45).toFixed(2),
+        active_layers: [],
+        candles
+      };
+    }
 
-      currentLayers.forEach(l => {
-        const t = String(l.ticket);
-        currentMap[t] = l;
+    async function pollFirebaseData() {
+      const base = cleanBaseUrl(firebaseUrl);
+      try {
+        const [statusRes, configRes] = await Promise.all([
+          fetch(`${base}/bot_status.json?t=${Date.now()}`),
+          fetch(`${base}/config.json?t=${Date.now()}`)
+        ]);
 
-        const prev = previousTicketsMap[t];
-        if (!prev) {
-          // New Position Opened
-          auditLogs.unshift({
-            time: nowStr,
-            event: "OPEN LAYER",
-            badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-            ticket: `#${t} (L${l.layer})`,
-            side: `${l.type} ${Number(l.lot).toFixed(2)}`,
-            prices: `${Number(l.entry).toFixed(digits)} → TP ${Number(l.tp).toFixed(digits)}`,
-            pnl: Number(l.profit || 0)
-          });
-          changed = true;
-        } else {
-          // Check if SL moved to Break-Even
-          const isBuy = l.type === "BUY";
-          const wasBE = isBuy ? prev.sl >= prev.entry : (prev.sl > 0 && prev.sl <= prev.entry);
-          const isBE = isBuy ? l.sl >= l.entry : (l.sl > 0 && l.sl <= l.entry);
-          if (!wasBE && isBE) {
-            auditLogs.unshift({
-              time: nowStr,
-              event: "BE LOCKED",
-              badgeClass: "bg-sky-500/15 text-sky-300 border-sky-500/30",
-              ticket: `#${t} (L${l.layer})`,
-              side: `${l.type} ${Number(l.lot).toFixed(2)}`,
-              prices: `SL ditarik aman ke ${Number(l.sl).toFixed(digits)}`,
-              pnl: Number(l.profit || 0)
-            });
-            changed = true;
+        if (statusRes.ok) {
+          const data = await statusRes.json();
+          if (data && Array.isArray(data.candles) && data.candles.length > 0) {
+            latestBotStatus = data;
+            isUsingDemoCandles = false;
+          } else {
+            latestBotStatus = buildDemoFallbackStatus();
+            isUsingDemoCandles = true;
           }
         }
-      });
 
-      // Check Closed Positions
-      Object.keys(previousTicketsMap).forEach(t => {
-        if (!currentMap[t]) {
-          const old = previousTicketsMap[t];
-          const finalPnl = Number(old.profit || 0);
-          auditLogs.unshift({
-            time: nowStr,
-            event: finalPnl >= 0 ? "CLOSED PROFIT" : "CLOSED LOSS",
-            badgeClass: finalPnl >= 0
-              ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
-              : "bg-rose-500/15 text-rose-300 border-rose-500/30",
-            ticket: `#${t} (L${old.layer})`,
-            side: `${old.type} ${Number(old.lot).toFixed(2)}`,
-            prices: `Entry ${Number(old.entry).toFixed(digits)}`,
-            pnl: finalPnl
-          });
-          changed = true;
+        if (configRes.ok) {
+          const cfg = await configRes.json();
+          if (cfg) {
+            latestConfig.lot_size = typeof cfg.lot_size === "number" ? cfg.lot_size : 0.01;
+            latestConfig.news_pause = Boolean(cfg.news_pause);
+            latestConfig.active_key_index = typeof cfg.active_key_index === "number" ? cfg.active_key_index : 0;
+
+            let keys = [];
+            if (Array.isArray(cfg.api_keys)) {
+              keys = cfg.api_keys.filter(k => typeof k === "string" && k.length > 10);
+            } else if (cfg.api_keys && typeof cfg.api_keys === "object") {
+              keys = Object.values(cfg.api_keys).filter(k => typeof k === "string" && k.length > 10);
+            }
+            if (cfg.api_key && typeof cfg.api_key === "string" && cfg.api_key.length > 10 && !keys.includes(cfg.api_key)) {
+              keys.unshift(cfg.api_key);
+            }
+            latestConfig.api_keys = keys;
+          }
         }
-      });
 
-      previousTicketsMap = currentMap;
-      localStorage.setItem("starri_prev_tickets_v12", JSON.stringify(previousTicketsMap));
-
-      if (changed) {
-        auditLogs = auditLogs.slice(0, 50);
-        localStorage.setItem("starri_audit_logs_v12", JSON.stringify(auditLogs));
-      }
-      renderAuditLog();
-    }
-
-    function renderAuditLog() {
-      document.getElementById("tab-count-history").textContent = auditLogs.length;
-      const tbody = document.getElementById("audit-tbody");
-      if (auditLogs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center font-sans text-slate-500">Belum ada riwayat aktivitas tercatat di sesi ini.</td></tr>`;
-        return;
+        document.getElementById("configSyncBadge").textContent = "● Synced";
+        document.getElementById("configSyncBadge").className = "text-[11px] mono text-emerald-400";
+      } catch (err) {
+        if (!latestBotStatus) {
+          latestBotStatus = buildDemoFallbackStatus();
+          isUsingDemoCandles = true;
+        }
+        document.getElementById("configSyncBadge").textContent = "● Offline";
+        document.getElementById("configSyncBadge").className = "text-[11px] mono text-rose-400";
       }
 
-      tbody.innerHTML = auditLogs.map(item => `
-        <tr class="hover:bg-slate-900/60">
-          <td class="py-2.5 px-3 text-slate-400">${item.time}</td>
-          <td class="py-2.5 px-3">
-            <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${item.badgeClass}">${item.event}</span>
-          </td>
-          <td class="py-2.5 px-3 text-slate-200">${item.ticket}</td>
-          <td class="py-2.5 px-3 font-bold ${item.side.startsWith("BUY") ? "text-emerald-400" : "text-rose-400"}">${item.side}</td>
-          <td class="py-2.5 px-3 text-slate-300">${item.prices}</td>
-          <td class="py-2.5 px-3 text-right font-bold ${item.pnl >= 0 ? "text-emerald-400" : "text-rose-400"}">
-            ${item.pnl >= 0 ? "+" : ""}$${item.pnl.toFixed(2)}
-          </td>
-        </tr>
-      `).join("");
+      updateUI();
+      renderChart();
     }
 
-    function clearAuditLog() {
-      auditLogs = [];
-      localStorage.removeItem("starri_audit_logs_v12");
-      renderAuditLog();
-    }
+    function updateUI() {
+      const s = latestBotStatus || buildDemoFallbackStatus();
+      const digits = typeof s.digits === "number" ? s.digits : 2;
+      const fmt = (num) => Number(num || 0).toFixed(digits);
 
-    async function fetchBotStatus() {
-      try {
-        const res = await fetch(`${firebaseUrl}/bot_status.json`);
-        const d = await res.json();
-        if (!d) return;
+      // Demo Badge
+      document.getElementById("demoModeBadge").classList.toggle("hidden", !isUsingDemoCandles);
 
-        // Live Heartbeat Liveness Check
-        const hb = Number(d.heartbeat || 0);
-        if (hb !== lastHeartbeat) {
-          lastHeartbeat = hb;
-          staleCounter = 0;
-        } else {
-          staleCounter++;
-        }
+      // Header Ticker
+      document.getElementById("activeSymbol").textContent = s.symbol || "XAUUSD";
+      document.getElementById("scheduleBadge").textContent = (s.schedule_mode === "SAT_SUN_CRYPTO") ? "SAT-SUN CRYPTO" : "MON-FRI GOLD";
+      document.getElementById("liveBid").textContent = fmt(s.bid);
+      document.getElementById("liveAsk").textContent = fmt(s.ask);
+      document.getElementById("liveSpread").textContent = `${s.spread || 0} pts`;
 
-        const liveBadge = document.getElementById("badge-live");
-        const liveDot = document.getElementById("live-dot");
-        const liveText = document.getElementById("live-text");
-
-        if (staleCounter <= 3 && d.algo_allowed) {
-          liveBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-          liveDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
-          liveText.textContent = "LIVE MT5";
-        } else if (!d.algo_allowed) {
-          liveBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30";
-          liveDot.className = "w-1.5 h-1.5 rounded-full bg-rose-400";
-          liveText.textContent = "ALGO OFF";
-        } else {
-          liveBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
-          liveDot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
-          liveText.textContent = "STANDBY";
-        }
-
-        const digits = Number(d.digits || 2);
-        const bid = Number(d.bid || 0);
-        const ask = Number(d.ask || 0);
-
-        document.getElementById("badge-version").textContent = `v${d.version || "12.00"}`;
-        document.getElementById("badge-schedule").textContent =
-          d.schedule_mode === "SAT_SUN_CRYPTO" ? "SABTU–MINGGU • CRYPTO" : "SENIN–JUMAT • GOLD";
-        document.getElementById("val-symbol").textContent = d.symbol || "-";
-        document.getElementById("chart-symbol-tag").textContent = `M5 • ${d.symbol || "-"}`;
-        document.getElementById("val-price").textContent = `${bid.toFixed(digits)} / ${ask.toFixed(digits)}`;
-        document.getElementById("val-spread").textContent = `${d.spread ?? 0} pts`;
-        document.getElementById("val-hb").textContent = hb;
-
-        const bias = d.gemini_bias || "WAIT";
-        const pill = document.getElementById("regime-pill");
-        pill.textContent = bias;
-        if (bias.includes("BUY")) {
-          pill.className = "px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-        } else if (bias.includes("SELL")) {
-          pill.className = "px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30";
-        } else {
-          pill.className = "px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30";
-        }
-
-        document.getElementById("val-trig-buy").textContent = Number(d.trigger_buy || 0).toFixed(digits);
-        document.getElementById("val-trig-sell").textContent = Number(d.trigger_sell || 0).toFixed(digits);
-        document.getElementById("val-emas").textContent = `${Number(d.ema8 || 0).toFixed(digits)} / ${Number(d.ema21 || 0).toFixed(digits)}`;
-        document.getElementById("val-rsi").textContent = Number(d.rsi || 0).toFixed(1);
-        document.getElementById("val-atr").textContent = Number(d.atr_m5 || 0).toFixed(digits);
-        document.getElementById("val-gemini-time").textContent = d.gemini_updated || "-";
-
-        const bal = Number(d.balance || 0);
-        const eq = Number(d.equity || 0);
-        const fl = eq - bal;
-        const flPct = bal > 0 ? (fl / bal) * 100 : 0;
-
-        document.getElementById("val-balance").textContent = `$${bal.toFixed(2)}`;
-        document.getElementById("val-equity").textContent = `$${eq.toFixed(2)}`;
-        const flEl = document.getElementById("val-floating");
-        flEl.textContent = `${fl >= 0 ? "+" : ""}$${fl.toFixed(2)} (${flPct >= 0 ? "+" : ""}${flPct.toFixed(2)}%)`;
-        flEl.className = `text-xs font-mono mt-1 tabular-nums ${fl >= 0 ? "text-emerald-400" : "text-rose-400"}`;
-
-        document.getElementById("val-winrate").textContent = `${Number(d.win_rate || 0).toFixed(1)}%`;
-        document.getElementById("val-trades").textContent = `${d.total_trades || 0} transaksi selesai`;
-        document.getElementById("val-layers").textContent = `${d.open_positions || 0} / ${d.max_positions || 3}`;
-        document.getElementById("val-lot-badge").textContent = Number(d.active_lot || 0.01).toFixed(2);
-        document.getElementById("val-keys").textContent = `#${Number(d.active_key_index || 0) + 1} / ${Math.max(1, Number(d.total_keys || 1))}`;
-
-        const layers = Array.isArray(d.active_layers) ? d.active_layers : [];
-        updatePipelineTransparency(d);
-        trackAuditEvents(layers, digits);
-        renderActiveLayers(layers, digits, bid, ask);
-        drawCandlesChart(d.candles || [], d, layers);
-      } catch (e) {
-        console.error(e);
+      // MT5 Connection Freshness
+      const nowSec = Math.floor(Date.now() / 1000);
+      const ageSec = s.utc_sec ? Math.max(0, nowSec - s.utc_sec) : 9999;
+      const dot = document.getElementById("mt5StatusDot");
+      const txt = document.getElementById("mt5StatusText");
+      if (!isUsingDemoCandles && ageSec <= 15) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+        txt.textContent = "MT5 LIVE";
+        txt.className = "text-emerald-400 font-bold";
+      } else if (!isUsingDemoCandles && ageSec <= 60) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+        txt.textContent = `DELAY ${ageSec}s`;
+        txt.className = "text-amber-300";
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-slate-500";
+        txt.textContent = "MT5 STANDBY";
+        txt.className = "text-slate-400";
       }
-    }
 
-    function renderActiveLayers(layers, digits, bid, ask) {
-      document.getElementById("tab-count-active").textContent = layers.length;
-      const container = document.getElementById("active-layers-container");
+      // Algo Allowed
+      const algoEl = document.getElementById("algoStatusText");
+      if (s.algo_allowed) {
+        algoEl.textContent = "ON";
+        algoEl.className = "text-emerald-400 font-bold";
+      } else {
+        algoEl.textContent = "OFF";
+        algoEl.className = "text-rose-400 font-bold";
+      }
 
+      // Diagnostic Banner
+      document.getElementById("waitingDetailText").textContent = s.waiting_detail || "-";
+      document.getElementById("heartbeatVal").textContent = `#${s.heartbeat || 0}`;
+      const stepBadge = document.getElementById("conditionStepBadge");
+      const step = s.condition_step || "INIT";
+      stepBadge.textContent = step;
+      if (step === "SNR_INVALIDATED" || step === "ALGO_OFF") {
+        stepBadge.className = "shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold mono bg-rose-500/20 text-rose-400 border border-rose-500/40";
+      } else if (step === "SCAN_PULLBACK" || step === "PYRAMID_ACTIVE") {
+        stepBadge.className = "shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+      } else {
+        stepBadge.className = "shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold mono bg-amber-500/15 text-amber-400 border border-amber-500/30";
+      }
+
+      // KPI Cards
+      const bal = Number(s.balance || 0);
+      const eq = Number(s.equity || 0);
+      const floatPnl = eq - bal;
+      document.getElementById("accountBalance").textContent = `$${bal.toFixed(2)}`;
+      document.getElementById("accountEquity").textContent = `$${eq.toFixed(2)}`;
+      const pnlBadge = document.getElementById("floatingPnlBadge");
+      pnlBadge.textContent = `${floatPnl >= 0 ? "+" : ""}$${floatPnl.toFixed(2)}`;
+      pnlBadge.className = `mono text-[11px] px-1.5 py-0.5 rounded font-semibold ${floatPnl >= 0 ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400"}`;
+
+      const bias = s.gemini_bias || "WAIT";
+      const regimeEl = document.getElementById("aiRegimeText");
+      regimeEl.textContent = bias;
+      if (bias.includes("BUY")) {
+        regimeEl.className = "text-xl sm:text-2xl font-extrabold mono text-emerald-400";
+      } else if (bias.includes("SELL")) {
+        regimeEl.className = "text-xl sm:text-2xl font-extrabold mono text-rose-400";
+      } else if (bias === "SNR_INVALID") {
+        regimeEl.className = "text-xl sm:text-2xl font-extrabold mono text-rose-500";
+      } else {
+        regimeEl.className = "text-xl sm:text-2xl font-extrabold mono text-amber-400";
+      }
+
+      const emaChoice = s.ai_ema_choice || "EMA20";
+      document.getElementById("aiEmaChoiceBadge").textContent = emaChoice;
+      document.getElementById("inlineAiEmaText").textContent = emaChoice;
+      document.getElementById("geminiUpdatedText").textContent = s.gemini_updated || "-";
+
+      document.getElementById("openLayersText").textContent = `${s.open_positions || 0} / ${s.max_positions || 3}`;
+      document.getElementById("activeLotText").textContent = Number(s.active_lot || latestConfig.lot_size || 0.01).toFixed(2);
+      document.getElementById("winRateText").textContent = `${Number(s.win_rate || 0).toFixed(1)}%`;
+      document.getElementById("totalTradesText").textContent = s.total_trades || 0;
+
+      // Legend & SnR / Triple EMA Values
+      document.getElementById("legendRes").textContent = fmt(s.snr_resistance);
+      document.getElementById("legendSup").textContent = fmt(s.snr_support);
+      document.getElementById("legendEma8").textContent = fmt(s.ema8);
+      document.getElementById("legendEma20").textContent = fmt(s.ema21);
+      document.getElementById("legendEma50").textContent = fmt(s.ema50);
+      document.getElementById("legendEma200").textContent = fmt(s.ema200);
+
+      document.getElementById("panelResVal").textContent = fmt(s.snr_resistance);
+      document.getElementById("panelTrigSell").textContent = fmt(s.trigger_sell);
+      document.getElementById("panelEma20").textContent = fmt(s.ema21);
+      document.getElementById("panelEma50").textContent = fmt(s.ema50);
+      document.getElementById("panelEma200").textContent = fmt(s.ema200);
+      document.getElementById("panelTrigBuy").textContent = fmt(s.trigger_buy);
+      document.getElementById("panelSupVal").textContent = fmt(s.snr_support);
+
+      // Triple EMA Alignment Badge
+      const e20 = Number(s.ema21 || 0);
+      const e50 = Number(s.ema50 || 0);
+      const e200 = Number(s.ema200 || 0);
+      const cPrice = Number(s.bid || 0);
+      const tripleBadge = document.getElementById("tripleEmaStatusBadge");
+      if (cPrice > e200 && e20 > e50 && e50 > e200) {
+        tripleBadge.textContent = "BULLISH ALIGNED";
+        tripleBadge.className = "px-2 py-0.5 text-[11px] font-bold mono rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+      } else if (cPrice < e200 && e20 < e50 && e50 < e200) {
+        tripleBadge.textContent = "BEARISH ALIGNED";
+        tripleBadge.className = "px-2 py-0.5 text-[11px] font-bold mono rounded bg-rose-500/20 text-rose-400 border border-rose-500/30";
+      } else {
+        tripleBadge.textContent = "UNALIGNED WAIT";
+        tripleBadge.className = "px-2 py-0.5 text-[11px] font-bold mono rounded bg-amber-500/20 text-amber-400 border border-amber-500/30";
+      }
+
+      // SnR Distances & RSI/ATR
+      const resDist = Number(s.snr_resistance || 0) - cPrice;
+      const supDist = cPrice - Number(s.snr_support || 0);
+      document.getElementById("distToResText").textContent = `${resDist >= 0 ? "+" : ""}${resDist.toFixed(digits)}`;
+      document.getElementById("distToSupText").textContent = `${supDist >= 0 ? "+" : ""}${supDist.toFixed(digits)}`;
+      document.getElementById("rsiValueText").textContent = Number(s.rsi || 50).toFixed(1);
+      document.getElementById("atrValueText").textContent = fmt(s.atr_m5);
+
+      // Active Layers Table
+      const tbody = document.getElementById("activeLayersBody");
+      const layers = Array.isArray(s.active_layers) ? s.active_layers : [];
+      let totalLayerPnl = 0;
       if (layers.length === 0) {
-        container.innerHTML = `
-          <div class="py-8 text-center text-xs text-slate-500">
-            Belum ada transaksi aktif. Mesin sedang memindai setup pullback M5 berkualitas.
-          </div>
-        `;
-        return;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-500">Belum ada posisi layer terbuka saat ini.</td></tr>`;
+      } else {
+        tbody.innerHTML = layers.map(l => {
+          const p = Number(l.profit || 0);
+          totalLayerPnl += p;
+          const isBuy = l.type === "BUY";
+          return `
+            <tr class="hover:bg-slate-900/60 transition">
+              <td class="py-2.5 px-3 font-bold text-amber-400">L${l.layer}</td>
+              <td class="py-2.5 px-3 text-slate-300">#${l.ticket}</td>
+              <td class="py-2.5 px-3">
+                <span class="px-2 py-0.5 rounded font-bold ${isBuy ? "bg-emerald-500/20 text-emerald-400" : "bg-rose-500/20 text-rose-400"}">${l.type}</span>
+              </td>
+              <td class="py-2.5 px-3 text-white">${Number(l.lot).toFixed(2)}</td>
+              <td class="py-2.5 px-3 text-slate-200">${fmt(l.entry)}</td>
+              <td class="py-2.5 px-3 text-rose-400">${fmt(l.sl)}</td>
+              <td class="py-2.5 px-3 text-emerald-400">${fmt(l.tp)}</td>
+              <td class="py-2.5 px-3 text-cyan-300">1:${Number(l.rr || 1.35).toFixed(2)}</td>
+              <td class="py-2.5 px-3 text-right font-bold ${p >= 0 ? "text-emerald-400" : "text-rose-400"}">${p >= 0 ? "+" : ""}$${p.toFixed(2)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+      const totalHeader = document.getElementById("totalFloatingHeader");
+      totalHeader.textContent = `PnL: ${totalLayerPnl >= 0 ? "+" : ""}$${totalLayerPnl.toFixed(2)}`;
+      totalHeader.className = `mono text-sm font-bold px-3 py-1 rounded-lg bg-slate-900 border border-slate-800 ${totalLayerPnl >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+
+      // Remote Config Controls UI
+      document.getElementById("currentRemoteLotBadge").textContent = `${Number(latestConfig.lot_size || 0.01).toFixed(2)} Lot`;
+      if (document.activeElement !== document.getElementById("lotInput")) {
+        document.getElementById("lotInput").value = Number(latestConfig.lot_size || 0.01).toFixed(2);
       }
 
-      container.innerHTML = layers.map(l => {
-        const isBuy = l.type === "BUY";
-        const entry = Number(l.entry);
-        const sl = Number(l.sl);
-        const tp = Number(l.tp);
-        const curPrice = isBuy ? bid : ask;
-        const pnl = Number(l.profit || 0);
+      const pauseBtn = document.getElementById("newsPauseBtn");
+      if (latestConfig.news_pause) {
+        pauseBtn.textContent = "PAUSED";
+        pauseBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold mono bg-rose-500/20 text-rose-300 border border-rose-500/40 transition";
+      } else {
+        pauseBtn.textContent = "RUNNING";
+        pauseBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition";
+      }
 
-        // Check if SL already moved to Break-Even or Trailing Profit
-        const isBeLocked = isBuy ? (sl >= entry) : (sl > 0 && sl <= entry);
+      // API Key Pool UI
+      const keys = latestConfig.api_keys || [];
+      const activeIdx = typeof s.active_key_index === "number" ? s.active_key_index : (latestConfig.active_key_index || 0);
+      document.getElementById("keyPoolCounter").textContent = `Key #${keys.length > 0 ? activeIdx + 1 : 0} / ${keys.length}`;
 
-        // Calculate progress percentage between Entry and TP (0% to 100%)
-        const totalTargetDist = Math.abs(tp - entry);
-        const currentMove = isBuy ? (curPrice - entry) : (entry - curPrice);
-        const progressPct = totalTargetDist > 0
-          ? Math.max(0, Math.min(100, (currentMove / totalTargetDist) * 100))
-          : 0;
-
-        return `
-          <div class="rounded-xl p-4 bg-slate-950/80 border border-slate-800/90 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                  LAYER ${l.layer}
-                </span>
-                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isBuy ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}">
-                  ${l.type} ${Number(l.lot).toFixed(2)} LOT
-                </span>
-                <span class="text-xs font-mono text-slate-400">#${l.ticket} • ${l.symbol}</span>
-                ${isBeLocked ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">BE / TRAILING LOCKED</span>` : ""}
-              </div>
-
-              <div class="text-right">
-                <span class="text-base font-mono font-bold tabular-nums ${pnl >= 0 ? "text-emerald-400" : "text-rose-400"}">
-                  ${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}
-                </span>
-                <span class="text-[11px] text-slate-500 block">Dibuka: ${l.open_time || "-"}</span>
-              </div>
+      const listEl = document.getElementById("apiKeysList");
+      if (keys.length === 0) {
+        listEl.innerHTML = `<div class="text-[11px] text-slate-500 mono">Belum ada API key di Firebase.</div>`;
+      } else {
+        listEl.innerHTML = keys.map((k, idx) => {
+          const masked = k.slice(0, 8) + "••••" + k.slice(-4);
+          const isAct = idx === activeIdx;
+          return `
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border ${isAct ? "border-cyan-500/50" : "border-slate-800"} text-[11px] mono">
+              <button onclick="setActiveApiKeyIndex(${idx})" class="flex items-center gap-1.5 text-left truncate">
+                <span class="${isAct ? "text-cyan-400 font-bold" : "text-slate-400"}">#${idx + 1}</span>
+                <span class="text-slate-300">${masked}</span>
+                ${isAct ? '<span class="px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 text-[9px]">AKTIF</span>' : ''}
+              </button>
+              <button onclick="removeApiKeyFromPool(${idx})" class="text-slate-500 hover:text-rose-400 px-1">✕</button>
             </div>
-
-            <!-- Price Levels Grid -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
-              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800/70">
-                <span class="text-[10px] font-sans text-slate-500 block">Harga Entry</span>
-                <span class="text-slate-100 font-semibold">${entry.toFixed(digits)}</span>
-              </div>
-              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800/70">
-                <span class="text-[10px] font-sans text-slate-500 block">Stop Loss ${isBeLocked ? "(Aman)" : ""}</span>
-                <span class="${isBeLocked ? "text-sky-400" : "text-rose-400"} font-semibold">${sl.toFixed(digits)}</span>
-              </div>
-              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800/70">
-                <span class="text-[10px] font-sans text-slate-500 block">Take Profit (1:${Number(l.rr).toFixed(2)})</span>
-                <span class="text-emerald-400 font-semibold">${tp.toFixed(digits)}</span>
-              </div>
-              <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800/70">
-                <span class="text-[10px] font-sans text-slate-500 block">Jarak ke TP</span>
-                <span class="text-amber-300 font-semibold">${progressPct.toFixed(0)}% tercapai</span>
-              </div>
-            </div>
-
-            <!-- Visual Progress Bar to TP -->
-            <div class="space-y-1">
-              <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
-                <div class="h-full rounded-full transition-all duration-500 ${pnl >= 0 ? "bg-gradient-to-r from-emerald-500 to-teal-400" : "bg-rose-500/70"}"
-                     style="width: ${progressPct}%"></div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      }
     }
 
-    function drawCandlesChart(candles, statusData, layers) {
-      const canvas = document.getElementById("m5Chart");
-      const ctx = canvas.getContext("2d");
-      const rect = canvas.getBoundingClientRect();
+    // =========================================================================
+    // CUSTOM HIGH-DPI INTERACTIVE CHART WITH SnR LINES & TRIPLE EMA OVERLAYS
+    // =========================================================================
+    function renderChart() {
+      const canvas = document.getElementById("priceChartCanvas");
+      if (!canvas) return;
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
 
-      const w = rect.width;
-      const h = rect.height;
-      ctx.clearRect(0, 0, w, h);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
 
-      if (!Array.isArray(candles) || candles.length < 2) {
-        ctx.fillStyle = "#64748b";
-        ctx.font = "12px Inter, sans-serif";
-        ctx.fillText("Menunggu stream data candle M5 dari MT5...", 18, h / 2);
-        return;
-      }
+      const W = rect.width;
+      const H = rect.height;
+      const padLeft = 14;
+      const padRight = 84;
+      const padTop = 24;
+      const padBottom = 26;
+      const plotW = W - padLeft - padRight;
+      const plotH = H - padTop - padBottom;
 
-      const trigBuy = Number(statusData.trigger_buy || 0);
-      const trigSell = Number(statusData.trigger_sell || 0);
+      // Clear background
+      ctx.fillStyle = "#070b14";
+      ctx.fillRect(0, 0, W, H);
 
-      let minP = Infinity, maxP = -Infinity;
+      const s = latestBotStatus || buildDemoFallbackStatus();
+      const candles = Array.isArray(s.candles) ? s.candles : [];
+      if (candles.length === 0) return;
+
+      const digits = typeof s.digits === "number" ? s.digits : 2;
+      const fmt = (v) => Number(v || 0).toFixed(digits);
+
+      // Compute Y-axis min & max including SnR lines & EMAs
+      let minP = Infinity;
+      let maxP = -Infinity;
+
       candles.forEach(c => {
-        minP = Math.min(minP, c.low, c.ema8, c.ema21);
-        maxP = Math.max(maxP, c.high, c.ema8, c.ema21);
-      });
-      if (trigBuy > 0) maxP = Math.max(maxP, trigBuy);
-      if (trigSell > 0) minP = Math.min(minP, trigSell);
-
-      layers.forEach(l => {
-        if (l.entry > 0) { minP = Math.min(minP, l.entry); maxP = Math.max(maxP, l.entry); }
-        if (l.sl > 0) { minP = Math.min(minP, l.sl); maxP = Math.max(maxP, l.sl); }
-        if (l.tp > 0) { minP = Math.min(minP, l.tp); maxP = Math.max(maxP, l.tp); }
+        minP = Math.min(minP, c.low);
+        maxP = Math.max(maxP, c.high);
+        if (chartLayers.fastEma) {
+          if (c.ema8 > 0) { minP = Math.min(minP, c.ema8); maxP = Math.max(maxP, c.ema8); }
+          if (c.ema21 > 0) { minP = Math.min(minP, c.ema21); maxP = Math.max(maxP, c.ema21); }
+        }
       });
 
-      const pad = (maxP - minP) * 0.12 || 1;
-      minP -= pad;
-      maxP += pad;
+      const snrSup = Number(s.snr_support || 0);
+      const snrRes = Number(s.snr_resistance || 0);
+      const ema50 = Number(s.ema50 || 0);
+      const ema200 = Number(s.ema200 || 0);
+      const atr = Number(s.atr_m5 || 0);
 
-      const rightMargin = 62;
-      const plotW = w - rightMargin;
-      const toY = price => h - ((price - minP) / (maxP - minP)) * h;
-      const stepX = plotW / candles.length;
-      const digits = Number(statusData.digits || 2);
-
-      // Subtle horizontal grid
-      ctx.strokeStyle = "rgba(30, 41, 59, 0.5)";
-      ctx.lineWidth = 1;
-      for (let g = 1; g <= 4; g++) {
-        const gy = (h / 5) * g;
-        ctx.beginPath();
-        ctx.moveTo(0, gy);
-        ctx.lineTo(plotW, gy);
-        ctx.stroke();
+      if (chartLayers.snr) {
+        if (snrSup > 0) minP = Math.min(minP, snrSup);
+        if (snrRes > 0) maxP = Math.max(maxP, snrRes);
+      }
+      if (chartLayers.slowEma) {
+        if (ema50 > 0) { minP = Math.min(minP, ema50); maxP = Math.max(maxP, ema50); }
+        if (ema200 > 0 && Math.abs(ema200 - s.bid) < (maxP - minP) * 2.2) {
+          minP = Math.min(minP, ema200);
+          maxP = Math.max(maxP, ema200);
+        }
+      }
+      if (chartLayers.orders && Array.isArray(s.active_layers)) {
+        s.active_layers.forEach(l => {
+          if (l.entry > 0) { minP = Math.min(minP, l.entry); maxP = Math.max(maxP, l.entry); }
+          if (l.sl > 0) { minP = Math.min(minP, l.sl); maxP = Math.max(maxP, l.sl); }
+          if (l.tp > 0) { minP = Math.min(minP, l.tp); maxP = Math.max(maxP, l.tp); }
+        });
       }
 
-      // Draw Trigger Buy & Trigger Sell Dashed Lines
-      const drawHorizontalTag = (price, color, label) => {
-        if (!price || price <= 0) return;
-        const y = toY(price);
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1;
+      if (!isFinite(minP) || !isFinite(maxP) || maxP <= minP) {
+        minP = Number(s.bid || 2600) - 5;
+        maxP = Number(s.bid || 2600) + 5;
+      }
+
+      const margin = (maxP - minP) * 0.10;
+      minP -= margin;
+      maxP += margin;
+
+      const priceToY = (price) => padTop + ((maxP - price) / (maxP - minP)) * plotH;
+      const yToPrice = (y) => maxP - ((y - padTop) / plotH) * (maxP - minP);
+
+      // Horizontal Grid & Right Price Axis
+      ctx.strokeStyle = "rgba(30, 41, 59, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.font = "10px 'JetBrains Mono', monospace";
+      ctx.fillStyle = "#64748b";
+      ctx.textAlign = "left";
+
+      const gridRows = 6;
+      for (let g = 0; g <= gridRows; g++) {
+        const y = padTop + (g / gridRows) * plotH;
+        const pVal = yToPrice(y);
         ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(plotW, y);
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(W - padRight, y);
+        ctx.stroke();
+
+        ctx.fillText(fmt(pVal), W - padRight + 8, y + 3);
+      }
+
+      // Right axis divider
+      ctx.strokeStyle = "rgba(51, 65, 85, 0.7)";
+      ctx.beginPath();
+      ctx.moveTo(W - padRight, padTop - 8);
+      ctx.lineTo(W - padRight, H - padBottom);
+      ctx.stroke();
+
+      // Helper to draw horizontal tagged price lines
+      function drawHorizontalLevel(price, color, label, tagText, dashed = true, lineWidth = 1.4, labelAlign = "left") {
+        if (!price || price < minP || price > maxP) return;
+        const y = priceToY(price);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        if (dashed) ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(W - padRight, y);
         ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = color;
-        ctx.font = "600 10px JetBrains Mono, monospace";
-        ctx.fillText(label, 6, Math.max(12, y - 4));
-      };
+        // Inline Label inside chart
+        if (label) {
+          ctx.font = "bold 10px 'JetBrains Mono', monospace";
+          const tw = ctx.measureText(label).width;
+          const lx = labelAlign === "left" ? padLeft + 6 : (W - padRight - tw - 10);
+          ctx.fillStyle = "rgba(9, 13, 22, 0.85)";
+          ctx.fillRect(lx - 3, y - 14, tw + 6, 13);
+          ctx.fillStyle = color;
+          ctx.textAlign = "left";
+          ctx.fillText(label, lx, y - 4);
+        }
 
-      drawHorizontalTag(trigBuy, "rgba(16, 185, 129, 0.65)", `TRIG BUY ${trigBuy.toFixed(digits)}`);
-      drawHorizontalTag(trigSell, "rgba(244, 63, 94, 0.65)", `TRIG SELL ${trigSell.toFixed(digits)}`);
+        // Right-Axis Price Badge
+        if (tagText) {
+          ctx.fillStyle = color;
+          ctx.fillRect(W - padRight + 2, y - 8, padRight - 4, 16);
+          ctx.fillStyle = "#090d16";
+          ctx.font = "bold 10px 'JetBrains Mono', monospace";
+          ctx.textAlign = "left";
+          ctx.fillText(tagText, W - padRight + 6, y + 3.5);
+        }
+      }
 
-      // Draw Active Layer Entry / SL / TP if open
-      layers.forEach(l => {
-        drawHorizontalTag(Number(l.entry), "#fbbf24", `L${l.layer} ENTRY`);
-        drawHorizontalTag(Number(l.tp), "#34d399", `L${l.layer} TP`);
-        drawHorizontalTag(Number(l.sl), "#fb7185", `L${l.layer} SL`);
-      });
+      // 1. DRAW SnR SUPPORT & RESISTANCE ZONES + LINES
+      if (chartLayers.snr) {
+        const zoneHalfH = atr > 0 ? ((atr * 0.65) / (maxP - minP)) * plotH : 10;
 
-      // Draw Candlesticks
+        if (snrRes > 0 && snrRes >= minP && snrRes <= maxP) {
+          const yRes = priceToY(snrRes);
+          ctx.fillStyle = "rgba(244, 63, 94, 0.09)";
+          ctx.fillRect(padLeft, Math.max(padTop, yRes - 2), plotW, Math.min(plotH, zoneHalfH));
+          drawHorizontalLevel(snrRes, "#f43f5e", "M5 RESISTANCE (SnR)", fmt(snrRes), false, 1.8, "left");
+        }
+
+        if (snrSup > 0 && snrSup >= minP && snrSup <= maxP) {
+          const ySup = priceToY(snrSup);
+          const topY = Math.max(padTop, ySup - zoneHalfH);
+          ctx.fillStyle = "rgba(16, 185, 129, 0.09)";
+          ctx.fillRect(padLeft, topY, plotW, Math.min(plotH, (ySup - topY) + 2));
+          drawHorizontalLevel(snrSup, "#10b981", "M5 SUPPORT (SnR)", fmt(snrSup), false, 1.8, "left");
+        }
+      }
+
+      // 2. DRAW EMA 50 & EMA 200 REFERENCE LINES
+      if (chartLayers.slowEma) {
+        const isEma50Target = s.ai_ema_choice === "EMA50";
+        if (ema50 > 0) {
+          drawHorizontalLevel(
+            ema50,
+            "#a855f7",
+            isEma50Target ? "EMA 50 (AI BOUNCE TARGET)" : "EMA 50",
+            fmt(ema50),
+            true,
+            isEma50Target ? 1.8 : 1.2,
+            "right"
+          );
+        }
+        if (ema200 > 0) {
+          drawHorizontalLevel(ema200, "#e2e8f0", "EMA 200 TREND", fmt(ema200), true, 1.3, "right");
+        }
+      }
+
+      // 3. DRAW CANDLESTICKS
+      const n = candles.length;
+      const stepX = plotW / n;
+      const candleW = Math.max(3, Math.min(14, stepX * 0.64));
+
       candles.forEach((c, idx) => {
-        const x = idx * stepX + stepX / 2;
+        const xCenter = padLeft + (idx + 0.5) * stepX;
+        const yOpen = priceToY(c.open);
+        const yClose = priceToY(c.close);
+        const yHigh = priceToY(c.high);
+        const yLow = priceToY(c.low);
         const isBull = c.close >= c.open;
-        ctx.strokeStyle = isBull ? "#10b981" : "#f43f5e";
-        ctx.fillStyle = isBull ? "#10b981" : "#f43f5e";
+        const color = isBull ? "#10b981" : "#f43f5e";
 
+        // Wick
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.moveTo(x, toY(c.high));
-        ctx.lineTo(x, toY(c.low));
+        ctx.moveTo(xCenter, yHigh);
+        ctx.lineTo(xCenter, yLow);
         ctx.stroke();
 
-        const top = toY(Math.max(c.open, c.close));
-        const bot = toY(Math.min(c.open, c.close));
-        const bodyH = Math.max(2, bot - top);
-        const bodyW = Math.max(3, stepX * 0.56);
-        ctx.fillRect(x - bodyW / 2, top, bodyW, bodyH);
+        // Body
+        const bodyTop = Math.min(yOpen, yClose);
+        const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
+        ctx.fillStyle = color;
+        ctx.fillRect(xCenter - candleW / 2, bodyTop, candleW, bodyH);
       });
 
-      // Draw EMA 9 & EMA 20
-      const drawEma = (key, color) => {
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.75;
+      // 4. DRAW EMA 8 & EMA 20 CURVES
+      if (chartLayers.fastEma) {
+        // EMA 8 (Sky Cyan)
+        ctx.save();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
         candles.forEach((c, idx) => {
-          const x = idx * stepX + stepX / 2;
-          const y = toY(c[key]);
+          const x = padLeft + (idx + 0.5) * stepX;
+          const y = priceToY(c.ema8);
           if (idx === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         });
         ctx.stroke();
-      };
-      drawEma("ema8", "#38bdf8");
-      drawEma("ema21", "#fbbf24");
+        ctx.restore();
 
-      // Right Price Scale & Current Bid Tag
-      ctx.fillStyle = "#090d16";
-      ctx.fillRect(plotW, 0, rightMargin, h);
-      ctx.strokeStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.moveTo(plotW, 0);
-      ctx.lineTo(plotW, h);
-      ctx.stroke();
+        // EMA 20 (Amber Gold — thicker if AI chose EMA20)
+        const isEma20Target = (s.ai_ema_choice || "EMA20") === "EMA20";
+        ctx.save();
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = isEma20Target ? 2.3 : 1.6;
+        ctx.beginPath();
+        candles.forEach((c, idx) => {
+          const x = padLeft + (idx + 0.5) * stepX;
+          const y = priceToY(c.ema21);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      const bid = Number(statusData.bid || 0);
-      if (bid > 0) {
-        const bidY = Math.max(10, Math.min(h - 10, toY(bid)));
-        ctx.fillStyle = "#f59e0b";
-        ctx.fillRect(plotW + 2, bidY - 9, rightMargin - 4, 18);
-        ctx.fillStyle = "#060911";
-        ctx.font = "700 10px JetBrains Mono, monospace";
-        ctx.fillText(bid.toFixed(digits), plotW + 5, bidY + 3.5);
+      // 5. DRAW AI TRIGGERS & ACTIVE LAYER ORDERS
+      if (chartLayers.orders) {
+        if ((s.gemini_bias || "").includes("BUY") && s.trigger_buy > 0) {
+          drawHorizontalLevel(s.trigger_buy, "#34d399", "AI BUY ZONE", null, true, 1.1, "right");
+        }
+        if ((s.gemini_bias || "").includes("SELL") && s.trigger_sell > 0) {
+          drawHorizontalLevel(s.trigger_sell, "#fb7185", "AI SELL ZONE", null, true, 1.1, "right");
+        }
+
+        if (Array.isArray(s.active_layers)) {
+          s.active_layers.forEach(l => {
+            drawHorizontalLevel(l.entry, "#3b82f6", `L${l.layer} ${l.type} (${l.lot})`, fmt(l.entry), false, 1.5, "left");
+            drawHorizontalLevel(l.sl, "#ef4444", `L${l.layer} SL`, fmt(l.sl), true, 1.2, "right");
+            drawHorizontalLevel(l.tp, "#22c55e", `L${l.layer} TP`, fmt(l.tp), true, 1.2, "right");
+          });
+        }
+      }
+
+      // 6. DRAW LIVE BID LINE
+      if (s.bid > 0) {
+        drawHorizontalLevel(s.bid, "#fbbf24", null, fmt(s.bid), true, 1.1, "right");
+      }
+
+      // 7. BOTTOM TIME LABELS
+      ctx.fillStyle = "#64748b";
+      ctx.font = "10px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      const timeStep = Math.max(1, Math.floor(n / 6));
+      for (let i = 0; i < n; i += timeStep) {
+        const x = padLeft + (i + 0.5) * stepX;
+        const dt = new Date(candles[i].time * 1000);
+        const hh = String(dt.getHours()).padStart(2, "0");
+        const mm = String(dt.getMinutes()).padStart(2, "0");
+        ctx.fillText(`${hh}:${mm}`, x, H - 8);
+      }
+
+      // 8. INTERACTIVE CROSSHAIR & TOOLTIP
+      const tooltipEl = document.getElementById("chartTooltip");
+      if (hoverMouse && hoverMouse.x >= padLeft && hoverMouse.x <= W - padRight && hoverMouse.y >= padTop && hoverMouse.y <= H - padBottom) {
+        const idx = Math.min(n - 1, Math.max(0, Math.floor((hoverMouse.x - padLeft) / stepX)));
+        const c = candles[idx];
+        const snapX = padLeft + (idx + 0.5) * stepX;
+        const cursorPrice = yToPrice(hoverMouse.y);
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(snapX, padTop);
+        ctx.lineTo(snapX, H - padBottom);
+        ctx.moveTo(padLeft, hoverMouse.y);
+        ctx.lineTo(W - padRight, hoverMouse.y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Cursor Price Tag
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(W - padRight + 2, hoverMouse.y - 8, padRight - 4, 16);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 10px 'JetBrains Mono', monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(fmt(cursorPrice), W - padRight + 6, hoverMouse.y + 3.5);
+
+        const dt = new Date(c.time * 1000);
+        const timeStr = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+        tooltipEl.innerHTML = `
+          <div class="font-bold text-amber-400 mb-0.5">${s.symbol || "XAUUSD"} M5 • ${timeStr}</div>
+          <div>O: <span class="text-white">${fmt(c.open)}</span> &nbsp; H: <span class="text-emerald-400">${fmt(c.high)}</span></div>
+          <div>L: <span class="text-rose-400">${fmt(c.low)}</span> &nbsp; C: <span class="text-white font-bold">${fmt(c.close)}</span></div>
+          <div class="mt-1 pt-1 border-t border-slate-800 text-[10px]">
+            Res: <span class="text-rose-400">${fmt(snrRes)}</span> | Sup: <span class="text-emerald-400">${fmt(snrSup)}</span>
+          </div>
+        `;
+        tooltipEl.classList.remove("hidden");
+      } else {
+        tooltipEl.classList.add("hidden");
       }
     }
 
-    function pollAll() {
-      fetchBotStatus();
-      fetchConfig();
+    // Canvas Mouse Events
+    const chartCanvas = document.getElementById("priceChartCanvas");
+    chartCanvas.addEventListener("mousemove", (e) => {
+      const r = chartCanvas.getBoundingClientRect();
+      hoverMouse = { x: e.clientX - r.left, y: e.clientY - r.top };
+      renderChart();
+    });
+    chartCanvas.addEventListener("mouseleave", () => {
+      hoverMouse = null;
+      renderChart();
+    });
+    window.addEventListener("resize", renderChart);
+
+    // =========================================================================
+    // FIREBASE REMOTE CONFIG MUTATIONS
+    // =========================================================================
+    function setQuickLot(val) {
+      document.getElementById("lotInput").value = val.toFixed(2);
+      saveLotToFirebase();
     }
 
-    renderAuditLog();
-    pollAll();
-    setInterval(fetchBotStatus, 2000);
-    setInterval(fetchConfig, 5000);
+    async function saveLotToFirebase() {
+      const val = parseFloat(document.getElementById("lotInput").value);
+      if (isNaN(val) || val < 0.01) return;
+      const base = cleanBaseUrl(firebaseUrl);
+      await fetch(`${base}/config/lot_size.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Number(val.toFixed(2)))
+      });
+      pollFirebaseData();
+    }
+
+    async function toggleNewsPause() {
+      const nextState = !latestConfig.news_pause;
+      const base = cleanBaseUrl(firebaseUrl);
+      await fetch(`${base}/config/news_pause.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(nextState)
+      });
+      pollFirebaseData();
+    }
+
+    async function addApiKeyToPool() {
+      const input = document.getElementById("newApiKeyInput");
+      const newKey = input.value.trim();
+      if (newKey.length < 15) return;
+      const updated = [...(latestConfig.api_keys || [])];
+      if (!updated.includes(newKey)) updated.push(newKey);
+      const base = cleanBaseUrl(firebaseUrl);
+      await fetch(`${base}/config/api_keys.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updated)
+      });
+      input.value = "";
+      pollFirebaseData();
+    }
+
+    async function removeApiKeyFromPool(index) {
+      const updated = (latestConfig.api_keys || []).filter((_, i) => i !== index);
+      const base = cleanBaseUrl(firebaseUrl);
+      await fetch(`${base}/config/api_keys.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updated)
+      });
+      pollFirebaseData();
+    }
+
+    async function setActiveApiKeyIndex(index) {
+      const base = cleanBaseUrl(firebaseUrl);
+      await fetch(`${base}/config/active_key_index.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(index)
+      });
+      pollFirebaseData();
+    }
+
+    // Boot polling loop every 1.5 seconds
+    pollFirebaseData();
+    setInterval(pollFirebaseData, 1500);
   </script>
 </body>
 </html>
